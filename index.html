@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="mr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MILK MOOD | Customer & Admin</title>
 <style>
 :root{--g:#075b38;--g2:#12834e;--lime:#dff5df;--bg:#f5faf6;--ink:#173528;--muted:#6b8175;--line:#dcebe0}
@@ -7,7 +9,7 @@
 header{background:var(--g);color:white;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{font-size:23px;font-weight:850;letter-spacing:.5px}.tag{font-size:11px;color:#d5f3dc}
 nav{display:flex;gap:8px;flex-wrap:wrap}button,.btn{border:0;border-radius:12px;padding:11px 15px;background:var(--g2);color:white;font-weight:700;cursor:pointer}
-button.secondary{background:white;color:var(--g);border:1px solid var(--line)}button:disabled{opacity:.5}
+button.secondary{background:white;color:var(--g);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:not-allowed}
 main{max-width:1100px;margin:26px auto;padding:0 16px}.hero{background:linear-gradient(120deg,#e3f6e7,#fff);border:1px solid var(--line);border-radius:24px;padding:26px;display:grid;grid-template-columns:1.4fr .8fr;gap:20px;align-items:center}
 h1{font-size:clamp(28px,5vw,44px);margin:4px 0;color:var(--g)}h2{color:var(--g);margin:0 0 14px}p{color:var(--muted);line-height:1.55}
 .card{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 26px #0a5a3010;margin:16px 0}
@@ -15,47 +17,235 @@ h1{font-size:clamp(28px,5vw,44px);margin:4px 0;color:var(--g)}h2{color:var(--g);
 label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}input,select{width:100%;padding:12px;border:1px solid #cddfd2;border-radius:10px;background:white;font:inherit}
 .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hidden{display:none!important}.notice{background:#fff7dc;border:1px solid #f1df9e;padding:12px;border-radius:12px;color:#69520b;font-size:13px}
 .pill{display:inline-block;background:#e4f6e8;color:var(--g);padding:6px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.status{font-size:13px;padding:9px 12px;border-radius:10px;background:#edf7ef;color:#075b38;margin:12px 0}.status.err{background:#fff0ef;color:#9d2820}
 footer{text-align:center;padding:28px;color:var(--muted);font-size:12px}
 @media(max-width:700px){.hero{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}header{padding:14px}}
-</style></head><body>
-<header><div><div class="brand">◉ MILK MOOD</div><div class="tag">Your Daily Milk, Your Daily Mood.</div></div>
-<nav><button class="secondary" onclick="show('home')">Home</button><button class="secondary" onclick="show('auth')">Login / Sign Up</button><button class="secondary" onclick="show('customer')">Customer</button><button class="secondary" onclick="show('admin')">Admin Preview</button></nav></header>
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">◉ MILK MOOD</div><div class="tag">Your Daily Milk, Your Daily Mood.</div></div>
+ <nav>
+  <button class="secondary" onclick="show('home')">Home</button>
+  <button class="secondary" onclick="show('auth')">Login / Sign Up</button>
+  <button class="secondary" onclick="openCustomer()">Customer</button>
+  <button class="secondary" onclick="show('admin')">Admin Preview</button>
+  <button class="secondary" id="logoutBtn" onclick="logout()" hidden>Logout</button>
+ </nav>
+</header>
 <main>
 <section id="home">
-<div class="hero"><div><span class="pill">Fresh daily milk subscription</span><h1>Your Daily Milk,<br>Your Daily Mood.</h1><p>Choose your daily quantity, manage your 15-day subscription, earn bill credits and invite friends.</p><button onclick="show('auth')">Get Started</button></div>
-<div class="card"><h2>Join MILK MOOD</h2><p>Scan the website QR or open this page to register. After hosting this website, the same public URL can be converted into a real QR code.</p><div class="notice">QR is not active until this website is hosted at its final public URL.</div></div></div>
-<div class="grid"><div class="stat"><b>15 Days</b>Subscription plan</div><div class="stat"><b>2%</b>Eligible payment cashback as bill credit</div><div class="stat"><b>₹100 + ₹100</b>Referral rewards after qualification</div></div>
+ <div class="hero">
+  <div><span class="pill">Fresh daily milk subscription</span><h1>Your Daily Milk,<br>Your Daily Mood.</h1>
+   <p>Choose your daily quantity, manage your 15-day subscription, earn bill credits and invite friends.</p>
+   <button onclick="show('auth')">Get Started</button>
+  </div>
+  <div class="card"><h2>Join MILK MOOD</h2><p>Scan the website QR or open this page to register. After hosting this website, the same public URL can be converted into a real QR code.</p>
+   <div class="notice">QR is not active until this website is hosted at its final public URL.</div>
+  </div>
+ </div>
+ <div class="grid">
+  <div class="stat"><b>15 Days</b>Subscription plan</div>
+  <div class="stat"><b>2%</b>Eligible payment cashback as bill credit</div>
+  <div class="stat"><b>₹100 + ₹100</b>Referral rewards after qualification</div>
+ </div>
 </section>
-<section id="auth" class="hidden card"><h2>Customer Login / Sign Up</h2><p>Choose email/password or mobile OTP. Both authentication methods require Supabase Auth setup.</p>
-<div class="formgrid"><div><label>Full name (Sign Up)</label><input id="name" placeholder="Your full name"></div><div><label>Email</label><input id="email" type="email" placeholder="name@example.com"></div></div>
-<label>Password (Email login)</label><input id="password" type="password" placeholder="At least 8 characters">
-<div class="formgrid"><div><button onclick="emailSignup()">Sign Up with Email</button></div><div><button class="secondary" onclick="emailLogin()">Login with Email</button></div></div>
-<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
-<label>Mobile number with country code</label><input id="phone" placeholder="+91XXXXXXXXXX">
-<div class="formgrid"><button onclick="sendOtp()">Send OTP</button><div><input id="otp" placeholder="Enter OTP"></div></div><button onclick="verifyOtp()">Verify OTP / Login</button>
-<p id="authMsg"></p></section>
-<section id="customer" class="hidden"><div class="card"><h2>Customer Dashboard</h2><p id="customerWelcome">Login to view your account details.</p><div class="grid"><div class="stat"><b>15 Days</b>Plan duration</div><div class="stat"><b>2%</b>Cashback rate</div><div class="stat"><b>₹100</b>Per eligible referral reward</div></div></div>
-<div class="card"><h2>Start Subscription</h2><div class="formgrid"><div><label>Milk quantity</label><select id="qty"><option value="500">500 ml</option><option value="1000">1 Litre</option><option value="2000">2 Litres</option></select></div><div><label>Start date</label><input id="startDate" type="date"></div></div>
-<label>Delivery address</label><input id="address" placeholder="House / street / area / PIN code"><button onclick="saveSubscription()">Save subscription request</button><p id="subMsg"></p></div>
-<div class="card"><h2>Bill Credit & Refer</h2><p>Cashback and referral rewards are shown as bill credits and can be applied to a future eligible bill. Referral reward is credited only after the referred customer's first successful paid subscription.</p><label>Your referral code</label><input id="refcode" readonly placeholder="Generated after account setup"><button class="secondary" onclick="copyRef()">Copy referral code</button></div></section>
-<section id="admin" class="hidden"><div class="card"><h2>Admin Dashboard Preview</h2><div class="notice">Preview only. Real admin access is restricted by Supabase role and RLS; do not rely on hiding this screen as security.</div><div class="grid"><div class="stat"><b id="admCustomers">—</b>Customers</div><div class="stat"><b>15 days</b>Default plan</div><div class="stat"><b>2%</b>Cashback rule</div><div class="stat"><b>₹100 + ₹100</b>Referral rule</div></div><h2 style="margin-top:22px">Admin manages</h2><p>Customer records • Subscriptions • Evening delivery lists • Payment confirmations • Bill credits • Referral qualification • Requests • Service areas • Reports</p></div></section>
-<div class="card"><h2>Important implementation checklist</h2><ol><li>Create a new Supabase project for MILK MOOD.</li><li>Run the supplied SQL schema in SQL Editor.</li><li>Enable Email and Phone authentication and configure an SMS provider for OTP.</li><li>Set the admin role securely after creating the admin account.</li><li>Deploy a payment provider and verified server-side webhook before issuing cashback or referral bill credits.</li><li>Host this website on a public HTTPS domain; then generate a QR code for that URL.</li></ol></div>
-</main><footer>MILK MOOD • Evening delivery • Customer and Admin platform starter</footer>
+
+<section id="auth" class="hidden card">
+ <h2>Customer Login / Sign Up</h2>
+ <p>Choose email/password or mobile OTP. Mobile OTP requires a configured SMS provider in Supabase.</p>
+ <div class="formgrid">
+  <div><label>Full name (Sign Up)</label><input id="name" autocomplete="name" placeholder="Your full name"></div>
+  <div><label>Email</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
+ </div>
+ <label>Password (Email login)</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+ <div class="formgrid">
+  <button onclick="emailSignup()">Sign Up with Email</button>
+  <button class="secondary" onclick="emailLogin()">Login with Email</button>
+ </div>
+ <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+ <label>Mobile number with country code</label><input id="phone" type="tel" autocomplete="tel" placeholder="+91XXXXXXXXXX">
+ <div class="formgrid"><button onclick="sendOtp()">Send OTP</button><div><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter OTP"></div></div>
+ <button onclick="verifyOtp()">Verify OTP / Login</button>
+ <div id="authMsg" class="status" role="status" aria-live="polite">Checking Supabase connection…</div>
+</section>
+
+<section id="customer" class="hidden">
+ <div class="card"><h2>Customer Dashboard</h2><p id="customerWelcome">Login to view your account details.</p>
+  <div class="grid"><div class="stat"><b>15 Days</b>Plan duration</div><div class="stat"><b>2%</b>Cashback rate</div><div class="stat"><b>₹100</b>Per eligible referral reward</div></div>
+ </div>
+ <div class="card"><h2>Start Subscription</h2>
+  <div class="formgrid">
+   <div><label>Milk quantity</label><select id="qty"><option value="500">500 ml</option><option value="1000">1 Litre</option><option value="2000">2 Litres</option></select></div>
+   <div><label>Start date</label><input id="startDate" type="date"></div>
+  </div>
+  <label>Delivery address</label><input id="address" autocomplete="street-address" placeholder="House / street / area / PIN code">
+  <button onclick="saveSubscription()">Save subscription request</button>
+  <p id="subMsg" role="status"></p>
+  <div class="notice">Subscription saving is not connected yet. The database table and approval workflow must be confirmed before enabling real requests.</div>
+ </div>
+ <div class="card"><h2>Bill Credit & Refer</h2>
+  <p>Cashback and referral rewards are intended as bill credits. Credits must be calculated only from verified payments on the server, not from browser-side values.</p>
+  <label>Your referral code</label><input id="refcode" readonly placeholder="Generated after account setup">
+  <button class="secondary" onclick="copyRef()">Copy referral code</button>
+ </div>
+</section>
+
+<section id="admin" class="hidden">
+ <div class="card"><h2>Admin Dashboard Preview</h2>
+  <div class="notice">हा फक्त Preview आहे. हा विभाग अजून Admin Role ने सुरक्षित केलेला नाही. वास्तविक ग्राहकांचा डेटा येथे दाखवला जात नाही. Production वापरापूर्वी server-side role checks आणि RLS आवश्यक आहेत.</div>
+  <div class="grid"><div class="stat"><b>—</b>Customers</div><div class="stat"><b>15 days</b>Default plan</div><div class="stat"><b>2%</b>Cashback rule</div><div class="stat"><b>₹100 + ₹100</b>Referral rule</div></div>
+  <h2 style="margin-top:22px">Admin manages</h2><p>Customer records • Subscriptions • Evening delivery lists • Payment confirmations • Bill credits • Referral qualification • Requests • Service areas • Reports</p>
+ </div>
+</section>
+
+<div class="card"><h2>Implementation checklist</h2>
+ <ol>
+  <li>Supabase URL and publishable key are configured in this HTML.</li>
+  <li>Email authentication can be tested after confirming the Supabase email settings.</li>
+  <li>Phone OTP requires an SMS provider and phone authentication enabled in Supabase.</li>
+  <li>Create/verify database tables, RLS policies and a secure admin role before storing customer records.</li>
+  <li>Use verified server-side payment webhooks before issuing cashback or referral bill credits.</li>
+  <li>Host on a public HTTPS domain before generating the website QR code.</li>
+ </ol>
+</div>
+</main>
+<footer>MILK MOOD • Evening delivery • Customer and Admin platform starter</footer>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+const SUPABASE_URL = "https://ygbxslgmftqkycyoddfn.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_5EsjBYJ9P071LnKH3KbKZw_rkMgOt0Y";
 let sb = null;
-if (window.supabase && !SUPABASE_URL.startsWith("YOUR_") && !SUPABASE_ANON_KEY.startsWith("YOUR_")) {
-  sb = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let currentUser = null;
+
+const $ = (id) => document.getElementById(id);
+function show(id) {
+  ['home','auth','customer','admin'].forEach(x => $(x).classList.toggle('hidden', x !== id));
 }
-function show(id){['home','auth','customer','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));}
-function msg(t){document.getElementById('authMsg').textContent=t;}
-async function emailSignup(){if(!sb)return msg('Supabase URL आणि anon key आधी सेट करा.');const {data,error}=await sb.auth.signUp({email:email.value,password:password.value,options:{data:{full_name:name.value}}});msg(error?error.message:'Sign up request sent. Email confirmation लागू असल्यास inbox तपासा.');}
-async function emailLogin(){if(!sb)return msg('Supabase URL आणि anon key आधी सेट करा.');const {error}=await sb.auth.signInWithPassword({email:email.value,password:password.value});msg(error?error.message:'Login successful.');if(!error){show('customer');loadProfile();}}
-async function sendOtp(){if(!sb)return msg('Supabase URL आणि anon key आधी सेट करा.');const {error}=await sb.auth.signInWithOtp({phone:phone.value});msg(error?error.message:'OTP sent if the phone provider is configured.');}
-async function verifyOtp(){if(!sb)return msg('Supabase URL आणि anon key आधी सेट करा.');const {error}=await sb.auth.verifyOtp({phone:phone.value,token:otp.value,type:'sms'});msg(error?error.message:'Mobile verified.');if(!error){show('customer');loadProfile();}}
-async function loadProfile(){if(!sb)return;const {data:{user}}=await sb.auth.getUser();if(!user)return;document.getElementById('customerWelcome').textContent='Welcome '+(user.user_metadata.full_name||user.email||user.phone);document.getElementById('refcode').value='MM'+user.id.replaceAll('-','').slice(0,8).toUpperCase();}
-async function saveSubscription(){if(!sb){document.getElementById('subMsg').textContent='Supabase setup बाकी आहे.';return;}const {data:{user}}=await sb.auth.getUser();if(!user){document.getElementById('subMsg').textContent='आधी Login करा.';return;}document.getElementById('subMsg').textContent='Database मध्ये plan आणि address IDs जोडल्यावर subscription save करता येईल. Admin approval flow पुढील टप्प्यात जोडायचा आहे.';}
-function copyRef(){const v=document.getElementById('refcode').value;if(v)navigator.clipboard?.writeText(v);}
-</script></body></html>
+function setMessage(message, isError=false) {
+  const el = $('authMsg');
+  el.textContent = message;
+  el.classList.toggle('err', isError);
+}
+function setSubMessage(message) { $('subMsg').textContent = message; }
+
+if (window.supabase && SUPABASE_URL.startsWith('https://') && SUPABASE_PUBLISHABLE_KEY.startsWith('sb_publishable_')) {
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  setMessage('Supabase client तयार आहे. Auth तपासण्यासाठी Signup/Login करून पाहा.');
+} else {
+  setMessage('Supabase library किंवा configuration लोड झाले नाही. इंटरनेट आणि URL/Key तपासा.', true);
+}
+
+function requireClient() {
+  if (!sb) { setMessage('Supabase connection तयार नाही. इंटरनेट आणि configuration तपासा.', true); return false; }
+  return true;
+}
+async function emailSignup() {
+  if (!requireClient()) return;
+  const fullName = $('name').value.trim();
+  const emailAddress = $('email').value.trim();
+  const passwordValue = $('password').value;
+  if (!fullName || !emailAddress || passwordValue.length < 8) {
+    setMessage('पूर्ण नाव, योग्य Email आणि किमान 8 अक्षरांचा Password भरा.', true); return;
+  }
+  const { data, error } = await sb.auth.signUp({
+    email: emailAddress,
+    password: passwordValue,
+    options: { data: { full_name: fullName } }
+  });
+  if (error) { setMessage(error.message, true); return; }
+  if (data.session) {
+    currentUser = data.user;
+    await loadProfile();
+    show('customer');
+    setMessage('Signup यशस्वी. तुमचे खाते तयार झाले.');
+  } else {
+    setMessage('Signup request पाठवली. Email inbox मधील confirmation link उघडा; नंतर Login करा.');
+  }
+}
+async function emailLogin() {
+  if (!requireClient()) return;
+  const emailAddress = $('email').value.trim();
+  const passwordValue = $('password').value;
+  if (!emailAddress || !passwordValue) { setMessage('Email आणि Password भरा.', true); return; }
+  const { data, error } = await sb.auth.signInWithPassword({ email: emailAddress, password: passwordValue });
+  if (error) { setMessage(error.message, true); return; }
+  currentUser = data.user;
+  await loadProfile();
+  show('customer');
+  $('logoutBtn').hidden = false;
+  setMessage('Login successful.');
+}
+async function sendOtp() {
+  if (!requireClient()) return;
+  const phoneNumber = $('phone').value.trim();
+  if (!/^\+[1-9]\d{7,14}$/.test(phoneNumber)) { setMessage('मोबाईल नंबर country code सह लिहा. उदाहरण: +919876543210', true); return; }
+  const { error } = await sb.auth.signInWithOtp({ phone: phoneNumber });
+  setMessage(error ? error.message : 'OTP request पाठवली. SMS provider configured असेल तर OTP येईल.', !!error);
+}
+async function verifyOtp() {
+  if (!requireClient()) return;
+  const phoneNumber = $('phone').value.trim();
+  const token = $('otp').value.trim();
+  if (!phoneNumber || !token) { setMessage('मोबाईल नंबर आणि OTP भरा.', true); return; }
+  const { data, error } = await sb.auth.verifyOtp({ phone: phoneNumber, token, type: 'sms' });
+  if (error) { setMessage(error.message, true); return; }
+  currentUser = data.user;
+  await loadProfile();
+  show('customer');
+  $('logoutBtn').hidden = false;
+  setMessage('Mobile verification successful.');
+}
+async function loadProfile() {
+  if (!sb) return;
+  const { data: { user }, error } = await sb.auth.getUser();
+  if (error || !user) return;
+  currentUser = user;
+  const displayName = user.user_metadata?.full_name || user.email || user.phone || 'Customer';
+  $('customerWelcome').textContent = 'Welcome ' + displayName;
+  $('refcode').value = 'MM' + user.id.replaceAll('-', '').slice(0, 8).toUpperCase();
+  $('logoutBtn').hidden = false;
+}
+async function openCustomer() {
+  if (!requireClient()) { show('auth'); return; }
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) { show('auth'); setMessage('Customer Dashboard पाहण्यासाठी आधी Login करा.'); return; }
+  await loadProfile();
+  show('customer');
+}
+async function logout() {
+  if (!sb) return;
+  const { error } = await sb.auth.signOut();
+  if (error) { setMessage(error.message, true); return; }
+  currentUser = null;
+  $('logoutBtn').hidden = true;
+  show('home');
+}
+async function saveSubscription() {
+  if (!requireClient()) { setSubMessage('Supabase setup बाकी आहे.'); return; }
+  const { data: { user }, error } = await sb.auth.getUser();
+  if (error || !user) { setSubMessage('आधी Login करा.'); show('auth'); return; }
+  if (!$('startDate').value || !$('address').value.trim()) {
+    setSubMessage('Start date आणि पूर्ण delivery address भरा.'); return;
+  }
+  setSubMessage('Login झाले आहे; पण subscription table/schema आणि RLS पडताळल्याशिवाय request database मध्ये save केलेली नाही.');
+}
+async function copyRef() {
+  const value = $('refcode').value;
+  if (!value) return;
+  try { await navigator.clipboard.writeText(value); setSubMessage('Referral code copied.'); }
+  catch (_) { setSubMessage('Copy करता आले नाही. Code manually copy करा.'); }
+}
+if (sb) {
+  sb.auth.getSession().then(({data}) => {
+    if (data.session) { currentUser = data.session.user; loadProfile(); }
+  });
+  sb.auth.onAuthStateChange((_event, session) => {
+    currentUser = session?.user || null;
+    $('logoutBtn').hidden = !session;
+    if (session) loadProfile();
+  });
+}
+</script>
+</body></html>
