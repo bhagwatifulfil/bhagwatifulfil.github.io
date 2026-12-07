@@ -1,251 +1,473 @@
-<!doctype html>
-<html lang="mr">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MILK MOOD | Customer & Admin</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MILK MOOD | Your Daily Milk</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--g:#075b38;--g2:#12834e;--lime:#dff5df;--bg:#f5faf6;--ink:#173528;--muted:#6b8175;--line:#dcebe0}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,Arial}
-header{background:var(--g);color:white;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.brand{font-size:23px;font-weight:850;letter-spacing:.5px}.tag{font-size:11px;color:#d5f3dc}
-nav{display:flex;gap:8px;flex-wrap:wrap}button,.btn{border:0;border-radius:12px;padding:11px 15px;background:var(--g2);color:white;font-weight:700;cursor:pointer}
-button.secondary{background:white;color:var(--g);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:not-allowed}
-main{max-width:1100px;margin:26px auto;padding:0 16px}.hero{background:linear-gradient(120deg,#e3f6e7,#fff);border:1px solid var(--line);border-radius:24px;padding:26px;display:grid;grid-template-columns:1.4fr .8fr;gap:20px;align-items:center}
-h1{font-size:clamp(28px,5vw,44px);margin:4px 0;color:var(--g)}h2{color:var(--g);margin:0 0 14px}p{color:var(--muted);line-height:1.55}
-.card{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 26px #0a5a3010;margin:16px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.stat{background:#f0faf2;border-radius:14px;padding:16px}.stat b{display:block;font-size:25px;color:var(--g)}
-label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}input,select{width:100%;padding:12px;border:1px solid #cddfd2;border-radius:10px;background:white;font:inherit}
-.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hidden{display:none!important}.notice{background:#fff7dc;border:1px solid #f1df9e;padding:12px;border-radius:12px;color:#69520b;font-size:13px}
-.pill{display:inline-block;background:#e4f6e8;color:var(--g);padding:6px 10px;border-radius:99px;font-size:12px;font-weight:700}
-.status{font-size:13px;padding:9px 12px;border-radius:10px;background:#edf7ef;color:#075b38;margin:12px 0}.status.err{background:#fff0ef;color:#9d2820}
-footer{text-align:center;padding:28px;color:var(--muted);font-size:12px}
-@media(max-width:700px){.hero{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}header{padding:14px}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f8f4;color:#183b2a}
+header{background:#075b38;color:white;padding:20px;text-align:center}
+header h1{margin:0;font-size:28px;letter-spacing:2px}
+header p{margin:7px 0 0;font-size:13px}
+.container{max-width:950px;margin:22px auto;padding:12px}
+.card{background:white;padding:20px;border-radius:15px;margin-bottom:16px;box-shadow:0 3px 14px #00000010}
+h2{color:#075b38;margin-top:0}
+input,select,button{width:100%;padding:13px;margin:7px 0;border:1px solid #d5e2d8;border-radius:9px;font-size:15px}
+button{background:#087344;color:white;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#e5f2e9;color:#075b38}
+button.danger{background:#b52d2d}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:110px}
+.hidden{display:none!important}
+.price{display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #eee}
+small{color:#66776b}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}
+.tablewrap{overflow-x:auto}
+.status{padding:5px 8px;border-radius:7px;background:#e6f3e9}
+.msg{padding:10px;background:#edf7ef;border-radius:8px;margin:10px 0;white-space:pre-wrap}
 </style>
 </head>
 <body>
 <header>
- <div><div class="brand">◉ MILK MOOD</div><div class="tag">Your Daily Milk, Your Daily Mood.</div></div>
- <nav>
-  <button class="secondary" onclick="show('home')">Home</button>
-  <button class="secondary" onclick="show('auth')">Login / Sign Up</button>
-  <button class="secondary" onclick="openCustomer()">Customer</button>
-  <button class="secondary" onclick="show('admin')">Admin Preview</button>
-  <button class="secondary" id="logoutBtn" onclick="logout()" hidden>Logout</button>
- </nav>
+<h1>🥛 MILK MOOD</h1>
+<p>Your Daily Milk, Your Daily Mood.</p>
 </header>
-<main>
-<section id="home">
- <div class="hero">
-  <div><span class="pill">Fresh daily milk subscription</span><h1>Your Daily Milk,<br>Your Daily Mood.</h1>
-   <p>Choose your daily quantity, manage your 15-day subscription, earn bill credits and invite friends.</p>
-   <button onclick="show('auth')">Get Started</button>
-  </div>
-  <div class="card"><h2>Join MILK MOOD</h2><p>Scan the website QR or open this page to register. After hosting this website, the same public URL can be converted into a real QR code.</p>
-   <div class="notice">QR is not active until this website is hosted at its final public URL.</div>
-  </div>
- </div>
- <div class="grid">
-  <div class="stat"><b>15 Days</b>Subscription plan</div>
-  <div class="stat"><b>2%</b>Eligible payment cashback as bill credit</div>
-  <div class="stat"><b>₹100 + ₹100</b>Referral rewards after qualification</div>
- </div>
-</section>
 
-<section id="auth" class="hidden card">
- <h2>Customer Login / Sign Up</h2>
- <p>Choose email/password or mobile OTP. Mobile OTP requires a configured SMS provider in Supabase.</p>
- <div class="formgrid">
-  <div><label>Full name (Sign Up)</label><input id="name" autocomplete="name" placeholder="Your full name"></div>
-  <div><label>Email</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
- </div>
- <label>Password (Email login)</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 8 characters">
- <div class="formgrid">
-  <button onclick="emailSignup()">Sign Up with Email</button>
-  <button class="secondary" onclick="emailLogin()">Login with Email</button>
- </div>
- <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
- <label>Mobile number with country code</label><input id="phone" type="tel" autocomplete="tel" placeholder="+91XXXXXXXXXX">
- <div class="formgrid"><button onclick="sendOtp()">Send OTP</button><div><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter OTP"></div></div>
- <button onclick="verifyOtp()">Verify OTP / Login</button>
- <div id="authMsg" class="status" role="status" aria-live="polite">Checking Supabase connection…</div>
-</section>
+<div class="container">
 
-<section id="customer" class="hidden">
- <div class="card"><h2>Customer Dashboard</h2><p id="customerWelcome">Login to view your account details.</p>
-  <div class="grid"><div class="stat"><b>15 Days</b>Plan duration</div><div class="stat"><b>2%</b>Cashback rate</div><div class="stat"><b>₹100</b>Per eligible referral reward</div></div>
- </div>
- <div class="card"><h2>Start Subscription</h2>
-  <div class="formgrid">
-   <div><label>Milk quantity</label><select id="qty"><option value="500">500 ml</option><option value="1000">1 Litre</option><option value="2000">2 Litres</option></select></div>
-   <div><label>Start date</label><input id="startDate" type="date"></div>
-  </div>
-  <label>Delivery address</label><input id="address" autocomplete="street-address" placeholder="House / street / area / PIN code">
-  <button onclick="saveSubscription()">Save subscription request</button>
-  <p id="subMsg" role="status"></p>
-  <div class="notice">Subscription saving is not connected yet. The database table and approval workflow must be confirmed before enabling real requests.</div>
- </div>
- <div class="card"><h2>Bill Credit & Refer</h2>
-  <p>Cashback and referral rewards are intended as bill credits. Credits must be calculated only from verified payments on the server, not from browser-side values.</p>
-  <label>Your referral code</label><input id="refcode" readonly placeholder="Generated after account setup">
-  <button class="secondary" onclick="copyRef()">Copy referral code</button>
- </div>
-</section>
-
-<section id="admin" class="hidden">
- <div class="card"><h2>Admin Dashboard Preview</h2>
-  <div class="notice">हा फक्त Preview आहे. हा विभाग अजून Admin Role ने सुरक्षित केलेला नाही. वास्तविक ग्राहकांचा डेटा येथे दाखवला जात नाही. Production वापरापूर्वी server-side role checks आणि RLS आवश्यक आहेत.</div>
-  <div class="grid"><div class="stat"><b>—</b>Customers</div><div class="stat"><b>15 days</b>Default plan</div><div class="stat"><b>2%</b>Cashback rule</div><div class="stat"><b>₹100 + ₹100</b>Referral rule</div></div>
-  <h2 style="margin-top:22px">Admin manages</h2><p>Customer records • Subscriptions • Evening delivery lists • Payment confirmations • Bill credits • Referral qualification • Requests • Service areas • Reports</p>
- </div>
-</section>
-
-<div class="card"><h2>Implementation checklist</h2>
- <ol>
-  <li>Supabase URL and publishable key are configured in this HTML.</li>
-  <li>Email authentication can be tested after confirming the Supabase email settings.</li>
-  <li>Phone OTP requires an SMS provider and phone authentication enabled in Supabase.</li>
-  <li>Create/verify database tables, RLS policies and a secure admin role before storing customer records.</li>
-  <li>Use verified server-side payment webhooks before issuing cashback or referral bill credits.</li>
-  <li>Host on a public HTTPS domain before generating the website QR code.</li>
- </ol>
+<section id="auth">
+<div class="card">
+<div class="tabs">
+<button onclick="showAuth('customer')">Customer Login</button>
+<button class="secondary" onclick="showAuth('admin')">Admin Login</button>
 </div>
-</main>
-<footer>MILK MOOD • Evening delivery • Customer and Admin platform starter</footer>
+</div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<div class="card" id="customerAuth">
+<h2>Customer Login / Sign Up</h2>
+<input id="cEmail" type="email" placeholder="Email Address">
+<input id="cPassword" type="password" placeholder="Password">
+<button onclick="customerLogin()">Login</button>
+<hr>
+<h3>New Customer? Sign Up</h3>
+<input id="cName" placeholder="Full Name">
+<input id="cPhone" placeholder="Mobile Number">
+<input id="cAddress" placeholder="Full Delivery Address">
+<input id="cArea" placeholder="Area">
+<input id="cPin" placeholder="Pincode">
+<input id="cReferral" placeholder="Referral Code (Optional)">
+<button onclick="customerSignup()">Create Account</button>
+<div id="customerMsg" class="msg hidden"></div>
+</div>
+
+<div class="card hidden" id="adminAuth">
+<h2>Admin Login</h2>
+<input id="aEmail" type="email" placeholder="Admin Email">
+<input id="aPassword" type="password" placeholder="Admin Password">
+<button onclick="adminLogin()">Admin Login</button>
+<div id="adminMsg" class="msg hidden"></div>
+</div>
+</section>
+
+<section id="customerDashboard" class="hidden">
+<div class="card">
+<h2>Welcome, <span id="customerName">Customer</span> 👋</h2>
+<p>Your daily milk, delivered with care.</p>
+<button class="secondary" onclick="logout()">Logout</button>
+</div>
+
+<div class="card">
+<h2>Today's Milk Prices</h2>
+<div id="customerPrices"></div>
+<small>Prices are subject to Admin updates.</small>
+</div>
+
+<div class="card">
+<h2>Book Milk Subscription</h2>
+<label>Milk Quantity</label>
+<select id="milkSize">
+<option value="500">500 ml</option>
+<option value="1000">1 Litre</option>
+<option value="2000">2 Litre</option>
+</select>
+<label>Number of Bottles per Delivery</label>
+<input id="bottleQty" type="number" min="1" value="1">
+<label>Delivery Address</label>
+<input id="deliveryAddress" placeholder="Full delivery address">
+<label>Subscription Plan</label>
+<select id="planDays">
+<option value="15">15 Days</option>
+</select>
+<button onclick="bookSubscription()">Submit Subscription Request</button>
+<div id="bookingMsg" class="msg hidden"></div>
+</div>
+
+<div class="card">
+<h2>My Subscription Requests</h2>
+<div id="myRequests">Loading...</div>
+</div>
+
+<div class="card">
+<h2>My Payments</h2>
+<div id="myPayments">Loading...</div>
+</div>
+
+<div class="card">
+<h2>My Deliveries</h2>
+<div id="myDeliveries">Loading...</div>
+</div>
+
+<div class="card">
+<h2>My Referral Code</h2>
+<p id="myReferral">Loading...</p>
+<p>Share your referral code with a new customer. Eligible rewards are credited after the first successful paid subscription.</p>
+</div>
+
+<div class="card">
+<h2>My Wallet</h2>
+<div id="myWallet">Loading...</div>
+<small>Rewards are bill credits, not cash withdrawals.</small>
+</div>
+</section>
+
+<section id="adminDashboard" class="hidden">
+<div class="card">
+<h2>Admin Dashboard</h2>
+<p>Welcome to MILK MOOD Administration.</p>
+<button class="secondary" onclick="logout()">Logout</button>
+</div>
+
+<div class="card">
+<h2>Manage Milk Prices</h2>
+<label>500 ml Price (₹)</label>
+<input id="price500" type="number" min="1">
+<label>1 Litre Price (₹)</label>
+<input id="price1000" type="number" min="1">
+<label>2 Litre Price (₹)</label>
+<input id="price2000" type="number" min="1">
+<button onclick="savePrices()">Save Prices</button>
+<div id="priceMsg" class="msg hidden"></div>
+</div>
+
+<div class="card">
+<h2>Subscription Requests</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Customer</th><th>Size</th><th>Bottles</th><th>Address</th><th>Plan</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="adminRequests"></tbody>
+</table></div>
+</div>
+
+<div class="card">
+<h2>All Customers</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Area</th><th>Role</th></tr></thead>
+<tbody id="adminCustomers"></tbody>
+</table></div>
+</div>
+
+<div class="card">
+<h2>Payments</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Customer ID</th><th>Amount</th><th>Status</th><th>Reference</th></tr></thead>
+<tbody id="adminPayments"></tbody>
+</table></div>
+</div>
+
+<div class="card">
+<h2>Delivery Records</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Customer ID</th><th>Date</th><th>Quantity</th><th>Status</th></tr></thead>
+<tbody id="adminDeliveries"></tbody>
+</table></div>
+</div>
+
+<div class="card">
+<h2>Customer Requests</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Customer ID</th><th>Type</th><th>Reason</th><th>Status</th></tr></thead>
+<tbody id="adminCustomerRequests"></tbody>
+</table></div>
+</div>
+</section>
+</div>
+
 <script>
 const SUPABASE_URL = "https://ygbxslgmftqkycyoddfn.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_5EsjBYJ9P071LnKH3KbKZw_rkMgOt0Y";
-let sb = null;
+const SUPABASE_KEY = "sb_publishable_5EsjBYJ9P071LnKH3KbKZw_rkMgOt0Y";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser = null;
+let currentProfile = null;
 
-const $ = (id) => document.getElementById(id);
-function show(id) {
-  ['home','auth','customer','admin'].forEach(x => $(x).classList.toggle('hidden', x !== id));
-}
-function setMessage(message, isError=false) {
-  const el = $('authMsg');
-  el.textContent = message;
-  el.classList.toggle('err', isError);
-}
-function setSubMessage(message) { $('subMsg').textContent = message; }
+const $ = id => document.getElementById(id);
+const show = (id) => $(id).classList.remove("hidden");
+const hide = (id) => $(id).classList.add("hidden");
 
-if (window.supabase && SUPABASE_URL.startsWith('https://') && SUPABASE_PUBLISHABLE_KEY.startsWith('sb_publishable_')) {
-  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-  setMessage('Supabase client तयार आहे. Auth तपासण्यासाठी Signup/Login करून पाहा.');
-} else {
-  setMessage('Supabase library किंवा configuration लोड झाले नाही. इंटरनेट आणि URL/Key तपासा.', true);
+function message(id,text){
+  $(id).textContent=text;
+  show(id);
 }
-
-function requireClient() {
-  if (!sb) { setMessage('Supabase connection तयार नाही. इंटरनेट आणि configuration तपासा.', true); return false; }
-  return true;
-}
-async function emailSignup() {
-  if (!requireClient()) return;
-  const fullName = $('name').value.trim();
-  const emailAddress = $('email').value.trim();
-  const passwordValue = $('password').value;
-  if (!fullName || !emailAddress || passwordValue.length < 8) {
-    setMessage('पूर्ण नाव, योग्य Email आणि किमान 8 अक्षरांचा Password भरा.', true); return;
-  }
-  const { data, error } = await sb.auth.signUp({
-    email: emailAddress,
-    password: passwordValue,
-    options: { data: { full_name: fullName } }
-  });
-  if (error) { setMessage(error.message, true); return; }
-  if (data.session) {
-    currentUser = data.user;
-    await loadProfile();
-    show('customer');
-    setMessage('Signup यशस्वी. तुमचे खाते तयार झाले.');
-  } else {
-    setMessage('Signup request पाठवली. Email inbox मधील confirmation link उघडा; नंतर Login करा.');
+function showAuth(type){
+  show("auth");
+  hide("customerDashboard");
+  hide("adminDashboard");
+  if(type==="admin"){
+    show("adminAuth");hide("customerAuth");
+  }else{
+    show("customerAuth");hide("adminAuth");
   }
 }
-async function emailLogin() {
-  if (!requireClient()) return;
-  const emailAddress = $('email').value.trim();
-  const passwordValue = $('password').value;
-  if (!emailAddress || !passwordValue) { setMessage('Email आणि Password भरा.', true); return; }
-  const { data, error } = await sb.auth.signInWithPassword({ email: emailAddress, password: passwordValue });
-  if (error) { setMessage(error.message, true); return; }
-  currentUser = data.user;
-  await loadProfile();
-  show('customer');
-  $('logoutBtn').hidden = false;
-  setMessage('Login successful.');
-}
-async function sendOtp() {
-  if (!requireClient()) return;
-  const phoneNumber = $('phone').value.trim();
-  if (!/^\+[1-9]\d{7,14}$/.test(phoneNumber)) { setMessage('मोबाईल नंबर country code सह लिहा. उदाहरण: +919876543210', true); return; }
-  const { error } = await sb.auth.signInWithOtp({ phone: phoneNumber });
-  setMessage(error ? error.message : 'OTP request पाठवली. SMS provider configured असेल तर OTP येईल.', !!error);
-}
-async function verifyOtp() {
-  if (!requireClient()) return;
-  const phoneNumber = $('phone').value.trim();
-  const token = $('otp').value.trim();
-  if (!phoneNumber || !token) { setMessage('मोबाईल नंबर आणि OTP भरा.', true); return; }
-  const { data, error } = await sb.auth.verifyOtp({ phone: phoneNumber, token, type: 'sms' });
-  if (error) { setMessage(error.message, true); return; }
-  currentUser = data.user;
-  await loadProfile();
-  show('customer');
-  $('logoutBtn').hidden = false;
-  setMessage('Mobile verification successful.');
-}
-async function loadProfile() {
-  if (!sb) return;
-  const { data: { user }, error } = await sb.auth.getUser();
-  if (error || !user) return;
-  currentUser = user;
-  const displayName = user.user_metadata?.full_name || user.email || user.phone || 'Customer';
-  $('customerWelcome').textContent = 'Welcome ' + displayName;
-  $('refcode').value = 'MM' + user.id.replaceAll('-', '').slice(0, 8).toUpperCase();
-  $('logoutBtn').hidden = false;
-}
-async function openCustomer() {
-  if (!requireClient()) { show('auth'); return; }
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user) { show('auth'); setMessage('Customer Dashboard पाहण्यासाठी आधी Login करा.'); return; }
-  await loadProfile();
-  show('customer');
-}
-async function logout() {
-  if (!sb) return;
-  const { error } = await sb.auth.signOut();
-  if (error) { setMessage(error.message, true); return; }
-  currentUser = null;
-  $('logoutBtn').hidden = true;
-  show('home');
-}
-async function saveSubscription() {
-  if (!requireClient()) { setSubMessage('Supabase setup बाकी आहे.'); return; }
-  const { data: { user }, error } = await sb.auth.getUser();
-  if (error || !user) { setSubMessage('आधी Login करा.'); show('auth'); return; }
-  if (!$('startDate').value || !$('address').value.trim()) {
-    setSubMessage('Start date आणि पूर्ण delivery address भरा.'); return;
+function errorText(e){return e?.message || String(e);}
+
+async function customerSignup(){
+  const email=$("cEmail").value.trim();
+  const password=$("cPassword").value;
+  const name=$("cName").value.trim();
+  const phone=$("cPhone").value.trim();
+  const address=$("cAddress").value.trim();
+  const area=$("cArea").value.trim();
+  const pincode=$("cPin").value.trim();
+  const referral=$("cReferral").value.trim();
+
+  if(!email || password.length<6 || !name || !phone || !address){
+    return message("customerMsg","Please fill all required fields. Password must be at least 6 characters.");
   }
-  setSubMessage('Login झाले आहे; पण subscription table/schema आणि RLS पडताळल्याशिवाय request database मध्ये save केलेली नाही.');
-}
-async function copyRef() {
-  const value = $('refcode').value;
-  if (!value) return;
-  try { await navigator.clipboard.writeText(value); setSubMessage('Referral code copied.'); }
-  catch (_) { setSubMessage('Copy करता आले नाही. Code manually copy करा.'); }
-}
-if (sb) {
-  sb.auth.getSession().then(({data}) => {
-    if (data.session) { currentUser = data.session.user; loadProfile(); }
+
+  message("customerMsg","Creating account...");
+  const {data,error}=await db.auth.signUp({
+    email,password,
+    options:{data:{full_name:name}}
   });
-  sb.auth.onAuthStateChange((_event, session) => {
-    currentUser = session?.user || null;
-    $('logoutBtn').hidden = !session;
-    if (session) loadProfile();
-  });
+  if(error)return message("customerMsg",error.message);
+  if(!data.user)return message("customerMsg","Account creation could not be confirmed.");
+
+  if(data.session){
+    const {error:profileError}=await db.from("profiles").update({
+      full_name:name,phone,email,address,area,pincode,
+      referred_by:null
+    }).eq("id",data.user.id);
+    if(profileError)return message("customerMsg","Account created, but profile update failed: "+profileError.message);
+
+    if(referral){
+      const {data:referrer}=await db.from("profiles")
+        .select("id").eq("referral_code",referral).maybeSingle();
+      if(referrer && referrer.id!==data.user.id){
+        await db.from("profiles").update({referred_by:referrer.id}).eq("id",data.user.id);
+      }
+    }
+    await loadCustomer();
+  }else{
+    message("customerMsg","Account created. If email confirmation is enabled in Supabase, confirm your email before login.");
+  }
 }
+
+async function customerLogin(){
+  const {data,error}=await db.auth.signInWithPassword({
+    email:$("cEmail").value.trim(),
+    password:$("cPassword").value
+  });
+  if(error)return message("customerMsg",error.message);
+  await routeUser(data.user);
+}
+
+async function adminLogin(){
+  const {data,error}=await db.auth.signInWithPassword({
+    email:$("aEmail").value.trim(),
+    password:$("aPassword").value
+  });
+  if(error)return message("adminMsg",error.message);
+  await routeUser(data.user);
+}
+
+async function routeUser(user){
+  currentUser=user;
+  const {data:profile,error}=await db.from("profiles")
+    .select("*").eq("id",user.id).single();
+  if(error)return alert("Profile error: "+error.message);
+
+  currentProfile=profile;
+  hide("auth");
+  if(profile.role==="admin"){
+    show("adminDashboard");
+    await loadAdmin();
+  }else{
+    show("customerDashboard");
+    await loadCustomer();
+  }
+}
+
+async function loadCustomer(){
+  const {data:profile,error}=await db.from("profiles")
+    .select("*").eq("id",currentUser.id).single();
+  if(error)return alert(error.message);
+  currentProfile=profile;
+  $("customerName").textContent=profile.full_name || "Customer";
+  $("deliveryAddress").value=profile.address || "";
+  $("myReferral").textContent=profile.referral_code || "Not generated";
+  await loadPrices();
+  await Promise.all([
+    customerTable("mm_subscription_requests","myRequests"),
+    customerTable("payments","myPayments"),
+    customerTable("delivery_records","myDeliveries"),
+    customerWallet()
+  ]);
+}
+
+async function customerTable(table,id){
+  const {data,error}=await db.from(table).select("*")
+    .eq("customer_id",currentUser.id).order("created_at",{ascending:false});
+  if(error){$(id).textContent=error.message;return;}
+  if(!data.length){$(id).textContent="No records yet.";return;}
+  $(id).innerHTML="<div class='tablewrap'><table><tbody>"+
+    data.map(row=>"<tr>"+Object.entries(row).map(([k,v])=>
+      "<td>"+esc(k)+": "+esc(v)+"</td>").join("")+"</tr>").join("")+
+    "</tbody></table></div>";
+}
+
+async function customerWallet(){
+  const {data,error}=await db.from("wallet_transactions").select("*")
+    .eq("customer_id",currentUser.id).order("created_at",{ascending:false});
+  if(error){$("myWallet").textContent=error.message;return;}
+  const total=(data||[]).reduce((sum,r)=>sum+Number(r.amount||0),0);
+  $("myWallet").textContent="Bill Credit Balance: ₹"+total.toFixed(2);
+}
+
+async function bookSubscription(){
+  const size=$("milkSize").value;
+  const qty=Number($("bottleQty").value);
+  const address=$("deliveryAddress").value.trim();
+  if(!qty || qty<1 || !address)return message("bookingMsg","Enter a valid bottle quantity and delivery address.");
+
+  const {error}=await db.from("mm_subscription_requests").insert({
+    customer_id:currentUser.id,
+    milk_size:size,
+    bottle_quantity:qty,
+    delivery_address:address,
+    plan_days:Number($("planDays").value),
+    status:"Pending"
+  });
+  if(error)return message("bookingMsg","Request failed: "+error.message);
+  message("bookingMsg","Subscription request submitted successfully!");
+  await customerTable("mm_subscription_requests","myRequests");
+}
+
+async function loadPrices(){
+  const defaults={"price_500":"30","price_1000":"55","price_2000":"105"};
+  const {data,error}=await db.from("mm_app_settings").select("*");
+  if(error){$("customerPrices").textContent=error.message;return;}
+  const settings={...defaults};
+  (data||[]).forEach(r=>settings[r.key]=r.value);
+  $("customerPrices").innerHTML=
+    `<div class="price"><span>500 ml</span><b>₹${esc(settings.price_500)}</b></div>
+     <div class="price"><span>1 Litre</span><b>₹${esc(settings.price_1000)}</b></div>
+     <div class="price"><span>2 Litre</span><b>₹${esc(settings.price_2000)}</b></div>`;
+  if($("price500"))$("price500").value=settings.price_500;
+  if($("price1000"))$("price1000").value=settings.price_1000;
+  if($("price2000"))$("price2000").value=settings.price_2000;
+}
+
+async function savePrices(){
+  const items=[
+    ["price_500",$("price500").value],
+    ["price_1000",$("price1000").value],
+    ["price_2000",$("price2000").value]
+  ];
+  if(items.some(x=>!Number(x[1])||Number(x[1])<1))
+    return message("priceMsg","Enter valid prices.");
+
+  for(const [key,value] of items){
+    const {error}=await db.from("mm_app_settings").upsert(
+      {key,value,updated_at:new Date().toISOString()},
+      {onConflict:"key"}
+    );
+    if(error)return message("priceMsg","Price update failed: "+error.message);
+  }
+  message("priceMsg","Prices updated successfully.");
+  await loadPrices();
+}
+
+async function loadAdmin(){
+  await loadPrices();
+  const results=await Promise.all([
+    db.from("profiles").select("*").order("created_at",{ascending:false}),
+    db.from("mm_subscription_requests").select("*").order("created_at",{ascending:false}),
+    db.from("payments").select("*").order("created_at",{ascending:false}),
+    db.from("delivery_records").select("*").order("created_at",{ascending:false}),
+    db.from("customer_requests").select("*").order("created_at",{ascending:false})
+  ]);
+  const ids=["adminCustomers","adminRequests","adminPayments","adminDeliveries","adminCustomerRequests"];
+  for(let i=0;i<results.length;i++){
+    if(results[i].error){
+      $(ids[i]).innerHTML="<tr><td>"+esc(results[i].error.message)+"</td></tr>";
+    }
+  }
+  if(results[0].data){
+    $("adminCustomers").innerHTML=results[0].data.map(r=>
+      `<tr><td>${esc(r.full_name)}</td><td>${esc(r.email)}</td>
+      <td>${esc(r.phone)}</td><td>${esc(r.area)}</td><td>${esc(r.role)}</td></tr>`
+    ).join("");
+  }
+  if(results[1].data){
+    $("adminRequests").innerHTML=results[1].data.map(r=>
+      `<tr><td>${esc(r.customer_id)}</td><td>${esc(r.milk_size)}</td>
+      <td>${esc(r.bottle_quantity)}</td><td>${esc(r.delivery_address)}</td>
+      <td>${esc(r.plan_days)} days</td><td>${esc(r.status)}</td>
+      <td><select onchange="updateRequest(${r.id},this.value)">
+      <option value="Pending" ${r.status==="Pending"?"selected":""}>Pending</option>
+      <option value="Approved" ${r.status==="Approved"?"selected":""}>Approved</option>
+      <option value="Rejected" ${r.status==="Rejected"?"selected":""}>Rejected</option>
+      </select></td></tr>`
+    ).join("");
+  }
+  if(results[2].data){
+    $("adminPayments").innerHTML=results[2].data.map(r=>
+      `<tr><td>${esc(r.customer_id)}</td><td>₹${esc(r.amount)}</td>
+      <td>${esc(r.status)}</td><td>${esc(r.payment_reference)}</td></tr>`
+    ).join("");
+  }
+  if(results[3].data){
+    $("adminDeliveries").innerHTML=results[3].data.map(r=>
+      `<tr><td>${esc(r.customer_id)}</td><td>${esc(r.delivery_date)}</td>
+      <td>${esc(r.quantity_ml)} ml</td><td>${esc(r.status)}</td></tr>`
+    ).join("");
+  }
+  if(results[4].data){
+    $("adminCustomerRequests").innerHTML=results[4].data.map(r=>
+      `<tr><td>${esc(r.customer_id)}</td><td>${esc(r.request_type)}</td>
+      <td>${esc(r.reason)}</td><td>${esc(r.status)}</td></tr>`
+    ).join("");
+  }
+}
+
+async function updateRequest(id,status){
+  const {error}=await db.from("mm_subscription_requests")
+    .update({status}).eq("id",id);
+  if(error){alert(error.message);return;}
+  alert("Request status updated.");
+  await loadAdmin();
+}
+
+function esc(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+async function logout(){
+  await db.auth.signOut();
+  currentUser=null;currentProfile=null;
+  hide("customerDashboard");hide("adminDashboard");
+  showAuth("customer");
+}
+
+async function start(){
+  const {data:{session}}=await db.auth.getSession();
+  if(session)await routeUser(session.user);
+}
+start();
 </script>
-</body></html>
+</body>
+</html>
