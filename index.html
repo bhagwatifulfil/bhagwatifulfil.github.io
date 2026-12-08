@@ -3,228 +3,389 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MILK MOOD | Your Daily Milk</title>
+<title>MILK MOOD | Pure Milk. Happy Mood.</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root{
+  --green:#075b38;--green2:#0b8050;--light:#eaf5ee;
+  --bg:#f5f8f5;--text:#193b2b;--muted:#718176;
+  --white:#fff;--border:#e3ece5;--shadow:0 10px 35px #123c2410;
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f8f4;color:#183b2a}
-header{background:#075b38;color:white;padding:20px;text-align:center}
-header h1{margin:0;font-size:28px;letter-spacing:2px}
-header p{margin:7px 0 0;font-size:13px}
-.container{max-width:950px;margin:22px auto;padding:12px}
-.card{background:white;padding:20px;border-radius:15px;margin-bottom:16px;box-shadow:0 3px 14px #00000010}
-h2{color:#075b38;margin-top:0}
-input,select,button{width:100%;padding:13px;margin:7px 0;border:1px solid #d5e2d8;border-radius:9px;font-size:15px}
-button{background:#087344;color:white;border:0;font-weight:bold;cursor:pointer}
-button.secondary{background:#e5f2e9;color:#075b38}
-button.danger{background:#b52d2d}
-.tabs{display:flex;gap:8px;flex-wrap:wrap}
-.tabs button{flex:1;min-width:110px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+header{
+  background:linear-gradient(120deg,#064b30,#0c8050);
+  color:white;padding:22px 5%;display:flex;align-items:center;
+  justify-content:space-between;gap:15px;flex-wrap:wrap;
+  box-shadow:0 5px 20px #00351d20
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:48px;height:48px;border-radius:16px;background:#ffffff20;
+  display:grid;place-items:center;font-size:27px
+}
+header h1{margin:0;font-size:25px;letter-spacing:2px}
+header p{margin:5px 0 0;font-size:12px;color:#d9f1e2}
+.header-tag{font-size:12px;background:#ffffff20;padding:9px 14px;border-radius:30px}
+.container{max-width:1180px;margin:28px auto;padding:0 18px}
+.hero{
+  background:linear-gradient(120deg,#e4f4e9,#f7fbf7);
+  border:1px solid #dceee1;border-radius:24px;padding:28px;
+  display:flex;justify-content:space-between;align-items:center;gap:20px;
+  margin-bottom:22px;flex-wrap:wrap
+}
+.hero h2{font-size:27px;margin:0 0 9px;color:var(--green)}
+.hero p{margin:0;color:#617568;line-height:1.6}
+.hero-icon{font-size:65px;padding:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{
+  background:white;border:1px solid var(--border);border-radius:19px;
+  padding:22px;margin-bottom:18px;box-shadow:var(--shadow)
+}
+.card h2{color:var(--green);font-size:19px;margin:0 0 16px}
+.card h3{font-size:15px;margin:18px 0 8px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+input,select{
+  width:100%;padding:13px 14px;margin:6px 0 13px;
+  border:1px solid #dce7df;border-radius:11px;font-size:14px;
+  background:#fff;color:var(--text);outline:none
+}
+input:focus,select:focus{border-color:var(--green2);box-shadow:0 0 0 3px #0b805015}
+label{font-size:13px;font-weight:600;color:#53685a}
+button{
+  border:0;border-radius:11px;padding:13px 17px;
+  background:var(--green);color:white;font-size:14px;
+  font-weight:700;cursor:pointer;transition:.2s
+}
+button:hover{background:var(--green2);transform:translateY(-1px)}
+button.secondary{background:#e7f3eb;color:var(--green)}
+button.secondary:hover{background:#d8eddf}
+button.danger{background:#b83232}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.full{width:100%}
+.tabs{display:flex;gap:9px;margin-bottom:16px}
+.tabs button{flex:1}
 .hidden{display:none!important}
-.price{display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #eee}
-small{color:#66776b}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}
-.tablewrap{overflow-x:auto}
-.status{padding:5px 8px;border-radius:7px;background:#e6f3e9}
-.msg{padding:10px;background:#edf7ef;border-radius:8px;margin:10px 0;white-space:pre-wrap}
+.msg{padding:12px 14px;background:#edf7ef;border:1px solid #dceee1;
+  color:#285b3c;border-radius:11px;margin-top:12px;font-size:13px;white-space:pre-wrap}
+.msg.error{background:#fff0f0;border-color:#f2d5d5;color:#9b2929}
+.price{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 4px;border-bottom:1px solid #edf1ed
+}
+.price b{color:var(--green);font-size:18px}
+.pill{display:inline-block;background:#e8f4eb;color:#17613b;
+  padding:6px 10px;border-radius:30px;font-size:11px;font-weight:700}
+.tablewrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px;font-size:13px}
+th{background:#f0f7f2;color:#315b40;font-size:12px}
+td,th{padding:12px 10px;border-bottom:1px solid #edf1ed;text-align:left;vertical-align:top}
+td{color:#526459}
+td a{color:#087344;font-weight:700;text-decoration:none}
+td a:hover{text-decoration:underline}
+.stat{
+  background:#f0f7f2;border-radius:14px;padding:15px;
+  border:1px solid #e1eee4
+}
+.stat small{display:block;color:var(--muted);margin-bottom:7px}
+.stat strong{font-size:23px;color:var(--green)}
+.muted{color:var(--muted);font-size:12px;line-height:1.6}
+.location-box{background:#f2f8f3;border:1px solid #dcece0;border-radius:14px;padding:16px}
+footer{text-align:center;padding:25px;color:#809086;font-size:12px}
+@media(max-width:720px){
+  header{padding:17px 18px}
+  header h1{font-size:21px}
+  .container{margin:17px auto;padding:0 12px}
+  .grid{grid-template-columns:1fr}
+  .hero{padding:21px}
+  .hero h2{font-size:22px}
+  .hero-icon{font-size:43px}
+  .card{padding:17px;border-radius:16px}
+}
 </style>
 </head>
 <body>
+
 <header>
-<h1>🥛 MILK MOOD</h1>
-<p>Your Daily Milk, Your Daily Mood.</p>
+  <div class="brand">
+    <div class="logo">🥛</div>
+    <div>
+      <h1>MILK MOOD</h1>
+      <p>Your Daily Milk, Your Daily Mood.</p>
+    </div>
+  </div>
+  <div class="header-tag">Pure Milk. Happy Mood.</div>
 </header>
 
 <div class="container">
 
 <section id="auth">
-<div class="card">
-<div class="tabs">
-<button onclick="showAuth('customer')">Customer Login</button>
-<button class="secondary" onclick="showAuth('admin')">Admin Login</button>
-</div>
-</div>
+  <div class="hero">
+    <div>
+      <h2>A Better Start to Every Day.</h2>
+      <p>Fresh daily milk, simple subscriptions and delivery you can trust.</p>
+    </div>
+    <div class="hero-icon">🥛</div>
+  </div>
 
-<div class="card" id="customerAuth">
-<h2>Customer Login / Sign Up</h2>
-<input id="cEmail" type="email" placeholder="Email Address">
-<input id="cPassword" type="password" placeholder="Password">
-<button onclick="customerLogin()">Login</button>
-<hr>
-<h3>New Customer? Sign Up</h3>
-<input id="cName" placeholder="Full Name">
-<input id="cPhone" placeholder="Mobile Number">
-<input id="cAddress" placeholder="Full Delivery Address">
-<input id="cArea" placeholder="Area">
-<input id="cPin" placeholder="Pincode">
-<input id="cReferral" placeholder="Referral Code (Optional)">
-<button onclick="customerSignup()">Create Account</button>
-<div id="customerMsg" class="msg hidden"></div>
-</div>
+  <div class="card">
+    <div class="tabs">
+      <button onclick="showAuth('customer')">Customer Login</button>
+      <button class="secondary" onclick="showAuth('admin')">Admin Login</button>
+    </div>
 
-<div class="card hidden" id="adminAuth">
-<h2>Admin Login</h2>
-<input id="aEmail" type="email" placeholder="Admin Email">
-<input id="aPassword" type="password" placeholder="Admin Password">
-<button onclick="adminLogin()">Admin Login</button>
-<div id="adminMsg" class="msg hidden"></div>
-</div>
+    <div id="customerAuth">
+      <h2>Welcome to MILK MOOD</h2>
+      <p class="muted">Login to manage your daily milk subscription.</p>
+      <label>Email Address</label>
+      <input id="cEmail" type="email" placeholder="Enter your email">
+      <label>Password</label>
+      <input id="cPassword" type="password" placeholder="Enter password">
+      <button class="full" onclick="customerLogin()">Login to Account</button>
+
+      <h3>New to MILK MOOD?</h3>
+      <label>Full Name</label>
+      <input id="cName" placeholder="Your full name">
+      <label>Mobile Number</label>
+      <input id="cPhone" type="tel" placeholder="Your mobile number">
+      <label>Email Address</label>
+      <input id="cSignupEmail" type="email" placeholder="Your email">
+      <label>Create Password</label>
+      <input id="cSignupPassword" type="password" placeholder="Minimum 6 characters">
+      <label>Full Delivery Address</label>
+      <input id="cAddress" placeholder="House number, street, landmark">
+      <label>Area</label>
+      <input id="cArea" placeholder="Your area">
+      <label>Pincode</label>
+      <input id="cPin" inputmode="numeric" placeholder="Pincode">
+      <label>Referral Code (Optional)</label>
+      <input id="cReferral" placeholder="Referral code">
+      <button class="full secondary" onclick="customerSignup()">Create Customer Account</button>
+      <div id="customerMsg" class="msg hidden"></div>
+    </div>
+
+    <div id="adminAuth" class="hidden">
+      <h2>Admin Access</h2>
+      <p class="muted">Authorized administration login only.</p>
+      <label>Admin Email</label>
+      <input id="aEmail" type="email" placeholder="Admin email">
+      <label>Password</label>
+      <input id="aPassword" type="password" placeholder="Admin password">
+      <button class="full" onclick="adminLogin()">Secure Admin Login</button>
+      <div id="adminMsg" class="msg hidden"></div>
+    </div>
+  </div>
 </section>
 
+<!-- CUSTOMER DASHBOARD -->
 <section id="customerDashboard" class="hidden">
-<div class="card">
-<h2>Welcome, <span id="customerName">Customer</span> 👋</h2>
-<p>Your daily milk, delivered with care.</p>
-<button class="secondary" onclick="logout()">Logout</button>
-</div>
+  <div class="hero">
+    <div>
+      <span class="pill">CUSTOMER DASHBOARD</span>
+      <h2>Hello, <span id="customerName">Customer</span> 👋</h2>
+      <p>Your daily milk, delivered with care.</p>
+    </div>
+    <button class="secondary" onclick="logout()">Logout</button>
+  </div>
 
-<div class="card">
-<h2>Today's Milk Prices</h2>
-<div id="customerPrices"></div>
-<small>Prices are subject to Admin updates.</small>
-</div>
+  <div class="grid">
+    <div class="card">
+      <h2>Today's Milk Prices</h2>
+      <div id="customerPrices"></div>
+      <p class="muted">Prices may be updated by the administration.</p>
+    </div>
 
-<div class="card">
-<h2>Book Milk Subscription</h2>
-<label>Milk Quantity</label>
-<select id="milkSize">
-<option value="500">500 ml</option>
-<option value="1000">1 Litre</option>
-<option value="2000">2 Litre</option>
-</select>
-<label>Number of Bottles per Delivery</label>
-<input id="bottleQty" type="number" min="1" value="1">
-<label>Delivery Address</label>
-<input id="deliveryAddress" placeholder="Full delivery address">
-<label>Subscription Plan</label>
-<select id="planDays">
-<option value="15">15 Days</option>
-</select>
-<button onclick="bookSubscription()">Submit Subscription Request</button>
-<div id="bookingMsg" class="msg hidden"></div>
-</div>
+    <div class="card">
+      <h2>My Referral Code</h2>
+      <div class="stat">
+        <small>Your referral code</small>
+        <strong id="myReferral">Loading...</strong>
+      </div>
+      <p class="muted">Eligible referral rewards are credited after the referred customer's first successful paid subscription.</p>
+    </div>
+  </div>
 
-<div class="card">
-<h2>My Subscription Requests</h2>
-<div id="myRequests">Loading...</div>
-</div>
+  <div class="card">
+    <h2>Book Milk Subscription</h2>
+    <div class="grid">
+      <div>
+        <label>Milk Quantity</label>
+        <select id="milkSize">
+          <option value="500">500 ml</option>
+          <option value="1000">1 Litre</option>
+          <option value="2000">2 Litre</option>
+        </select>
+      </div>
+      <div>
+        <label>Bottles per Delivery</label>
+        <input id="bottleQty" type="number" min="1" value="1">
+      </div>
+      <div>
+        <label>Delivery Address</label>
+        <input id="deliveryAddress" placeholder="Full delivery address">
+      </div>
+      <div>
+        <label>Subscription Plan</label>
+        <select id="planDays"><option value="15">15 Days</option></select>
+      </div>
+    </div>
+    <button class="full" onclick="bookSubscription()">Submit Subscription Request</button>
+    <div id="bookingMsg" class="msg hidden"></div>
+  </div>
 
-<div class="card">
-<h2>My Payments</h2>
-<div id="myPayments">Loading...</div>
-</div>
+  <div class="card">
+    <h2>📍 My Delivery Location</h2>
+    <div class="location-box">
+      <p class="muted">Share your current location so MILK MOOD can identify your delivery destination. Your browser will ask for permission. Location is not tracked continuously.</p>
+      <button class="full" id="locationBtn" onclick="saveMyLocation()">Share My Current Location</button>
+      <div id="locationMsg" class="msg hidden"></div>
+      <p id="locationStatus" class="muted">Location has not been shared yet.</p>
+      <a id="myMapLink" class="hidden" target="_blank" rel="noopener">View my saved location on Google Maps</a>
+    </div>
+  </div>
 
-<div class="card">
-<h2>My Deliveries</h2>
-<div id="myDeliveries">Loading...</div>
-</div>
+  <div class="card">
+    <h2>My Subscription Requests</h2>
+    <div id="myRequests">Loading...</div>
+  </div>
 
-<div class="card">
-<h2>My Referral Code</h2>
-<p id="myReferral">Loading...</p>
-<p>Share your referral code with a new customer. Eligible rewards are credited after the first successful paid subscription.</p>
-</div>
+  <div class="grid">
+    <div class="card">
+      <h2>My Payments</h2>
+      <div id="myPayments">Loading...</div>
+    </div>
+    <div class="card">
+      <h2>My Deliveries</h2>
+      <div id="myDeliveries">Loading...</div>
+    </div>
+  </div>
 
-<div class="card">
-<h2>My Wallet</h2>
-<div id="myWallet">Loading...</div>
-<small>Rewards are bill credits, not cash withdrawals.</small>
-</div>
+  <div class="grid">
+    <div class="card">
+      <h2>My Wallet</h2>
+      <div id="myWallet">Loading...</div>
+      <p class="muted">Rewards are bill credits, not cash withdrawals.</p>
+    </div>
+    <div class="card">
+      <h2>My Account</h2>
+      <p id="myAccountInfo" class="muted">Your account information.</p>
+    </div>
+  </div>
 </section>
 
+<!-- ADMIN DASHBOARD -->
 <section id="adminDashboard" class="hidden">
-<div class="card">
-<h2>Admin Dashboard</h2>
-<p>Welcome to MILK MOOD Administration.</p>
-<button class="secondary" onclick="logout()">Logout</button>
-</div>
+  <div class="hero">
+    <div>
+      <span class="pill">ADMIN CONTROL CENTER</span>
+      <h2>MILK MOOD Dashboard</h2>
+      <p>Manage customers, subscriptions, payments and delivery operations.</p>
+    </div>
+    <button class="secondary" onclick="logout()">Logout</button>
+  </div>
 
-<div class="card">
-<h2>Manage Milk Prices</h2>
-<label>500 ml Price (₹)</label>
-<input id="price500" type="number" min="1">
-<label>1 Litre Price (₹)</label>
-<input id="price1000" type="number" min="1">
-<label>2 Litre Price (₹)</label>
-<input id="price2000" type="number" min="1">
-<button onclick="savePrices()">Save Prices</button>
-<div id="priceMsg" class="msg hidden"></div>
-</div>
+  <div class="grid">
+    <div class="stat"><small>Total Customers</small><strong id="statCustomers">—</strong></div>
+    <div class="stat"><small>Subscription Requests</small><strong id="statRequests">—</strong></div>
+  </div>
 
-<div class="card">
-<h2>Subscription Requests</h2>
-<div class="tablewrap"><table>
-<thead><tr><th>Customer</th><th>Size</th><th>Bottles</th><th>Address</th><th>Plan</th><th>Status</th><th>Action</th></tr></thead>
-<tbody id="adminRequests"></tbody>
-</table></div>
-</div>
+  <div class="card">
+    <h2>Manage Milk Prices</h2>
+    <div class="grid">
+      <div><label>500 ml Price (₹)</label><input id="price500" type="number" min="1"></div>
+      <div><label>1 Litre Price (₹)</label><input id="price1000" type="number" min="1"></div>
+      <div><label>2 Litre Price (₹)</label><input id="price2000" type="number" min="1"></div>
+    </div>
+    <button onclick="savePrices()">Save Prices</button>
+    <div id="priceMsg" class="msg hidden"></div>
+  </div>
 
-<div class="card">
-<h2>All Customers</h2>
-<div class="tablewrap"><table>
-<thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Area</th><th>Role</th></tr></thead>
-<tbody id="adminCustomers"></tbody>
-</table></div>
-</div>
+  <div class="card">
+    <div class="section-head">
+      <h2>All Customers & GPS Locations</h2>
+      <button class="secondary" onclick="loadAdmin()">Refresh Data</button>
+    </div>
+    <p class="muted">A customer appears on the map only after they choose to share their location.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>Name</th><th>Email</th><th>Phone</th><th>Area</th>
+          <th>Address</th><th>GPS Location</th><th>Updated</th><th>Role</th>
+        </tr></thead>
+        <tbody id="adminCustomers"></tbody>
+      </table>
+    </div>
+  </div>
 
-<div class="card">
-<h2>Payments</h2>
-<div class="tablewrap"><table>
-<thead><tr><th>Customer ID</th><th>Amount</th><th>Status</th><th>Reference</th></tr></thead>
-<tbody id="adminPayments"></tbody>
-</table></div>
-</div>
+  <div class="card">
+    <h2>Subscription Requests</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Customer ID</th><th>Size</th><th>Bottles</th><th>Address</th><th>Plan</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="adminRequests"></tbody>
+    </table></div>
+  </div>
 
-<div class="card">
-<h2>Delivery Records</h2>
-<div class="tablewrap"><table>
-<thead><tr><th>Customer ID</th><th>Date</th><th>Quantity</th><th>Status</th></tr></thead>
-<tbody id="adminDeliveries"></tbody>
-</table></div>
-</div>
+  <div class="card">
+    <h2>Payments</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Customer ID</th><th>Amount</th><th>Status</th><th>Reference</th></tr></thead>
+      <tbody id="adminPayments"></tbody>
+    </table></div>
+  </div>
 
-<div class="card">
-<h2>Customer Requests</h2>
-<div class="tablewrap"><table>
-<thead><tr><th>Customer ID</th><th>Type</th><th>Reason</th><th>Status</th></tr></thead>
-<tbody id="adminCustomerRequests"></tbody>
-</table></div>
-</div>
+  <div class="card">
+    <h2>Delivery Records</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Customer ID</th><th>Date</th><th>Quantity</th><th>Status</th></tr></thead>
+      <tbody id="adminDeliveries"></tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h2>Customer Requests</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Customer ID</th><th>Type</th><th>Reason</th><th>Status</th></tr></thead>
+      <tbody id="adminCustomerRequests"></tbody>
+    </table></div>
+  </div>
 </section>
+
 </div>
+
+<footer>MILK MOOD · Your Daily Milk, Your Daily Mood.</footer>
 
 <script>
-const SUPABASE_URL = "https://ygbxslgmftqkycyoddfn.supabase.co";
-const SUPABASE_KEY = "sb_publishable_5EsjBYJ9P071LnKH3KbKZw_rkMgOt0Y";
+const SUPABASE_URL="https://ygbxslgmftqkycyoddfn.supabase.co";
+const SUPABASE_KEY="sb_publishable_5EsjBYJ9P071LnKH3KbKZw_rkMgOt0Y";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser = null;
-let currentProfile = null;
+let currentUser=null;
+let currentProfile=null;
+const $=id=>document.getElementById(id);
+const show=id=>$(id).classList.remove("hidden");
+const hide=id=>$(id).classList.add("hidden");
 
-const $ = id => document.getElementById(id);
-const show = (id) => $(id).classList.remove("hidden");
-const hide = (id) => $(id).classList.add("hidden");
-
-function message(id,text){
+function message(id,text,isError=false){
   $(id).textContent=text;
+  $(id).classList.toggle("error",isError);
   show(id);
 }
-function showAuth(type){
-  show("auth");
-  hide("customerDashboard");
-  hide("adminDashboard");
-  if(type==="admin"){
-    show("adminAuth");hide("customerAuth");
-  }else{
-    show("customerAuth");hide("adminAuth");
-  }
+function errorText(e){return e?.message||String(e)}
+function esc(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
 }
-function errorText(e){return e?.message || String(e);}
+
+function showAuth(type){
+  show("auth");hide("customerDashboard");hide("adminDashboard");
+  if(type==="admin"){show("adminAuth");hide("customerAuth")}
+  else{show("customerAuth");hide("adminAuth")}
+}
 
 async function customerSignup(){
-  const email=$("cEmail").value.trim();
-  const password=$("cPassword").value;
+  const email=$("cSignupEmail").value.trim();
+  const password=$("cSignupPassword").value;
   const name=$("cName").value.trim();
   const phone=$("cPhone").value.trim();
   const address=$("cAddress").value.trim();
@@ -232,53 +393,50 @@ async function customerSignup(){
   const pincode=$("cPin").value.trim();
   const referral=$("cReferral").value.trim();
 
-  if(!email || password.length<6 || !name || !phone || !address){
-    return message("customerMsg","Please fill all required fields. Password must be at least 6 characters.");
-  }
+  if(!email||password.length<6||!name||!phone||!address)
+    return message("customerMsg","Please fill all required fields. Password must be at least 6 characters.",true);
 
-  message("customerMsg","Creating account...");
+  message("customerMsg","Creating your account...");
   const {data,error}=await db.auth.signUp({
-    email,password,
-    options:{data:{full_name:name}}
+    email,password,options:{data:{full_name:name}}
   });
-  if(error)return message("customerMsg",error.message);
-  if(!data.user)return message("customerMsg","Account creation could not be confirmed.");
+  if(error)return message("customerMsg",error.message,true);
+  if(!data.user)return message("customerMsg","Account creation could not be confirmed.",true);
 
   if(data.session){
     const {error:profileError}=await db.from("profiles").update({
-      full_name:name,phone,email,address,area,pincode,
-      referred_by:null
+      full_name:name,phone,email,address,area,pincode
     }).eq("id",data.user.id);
-    if(profileError)return message("customerMsg","Account created, but profile update failed: "+profileError.message);
+    if(profileError)return message("customerMsg","Account created, but profile update failed: "+profileError.message,true);
 
     if(referral){
       const {data:referrer}=await db.from("profiles")
         .select("id").eq("referral_code",referral).maybeSingle();
-      if(referrer && referrer.id!==data.user.id){
-        await db.from("profiles").update({referred_by:referrer.id}).eq("id",data.user.id);
+      if(referrer&&referrer.id!==data.user.id){
+        const {error:refError}=await db.from("profiles")
+          .update({referred_by:referrer.id}).eq("id",data.user.id);
+        if(refError)console.warn("Referral code could not be saved:",refError.message);
       }
     }
-    await loadCustomer();
+    await routeUser(data.user);
   }else{
-    message("customerMsg","Account created. If email confirmation is enabled in Supabase, confirm your email before login.");
+    message("customerMsg","Account created. Please login after completing any email confirmation required by your Supabase settings.");
   }
 }
 
 async function customerLogin(){
   const {data,error}=await db.auth.signInWithPassword({
-    email:$("cEmail").value.trim(),
-    password:$("cPassword").value
+    email:$("cEmail").value.trim(),password:$("cPassword").value
   });
-  if(error)return message("customerMsg",error.message);
+  if(error)return message("customerMsg",error.message,true);
   await routeUser(data.user);
 }
 
 async function adminLogin(){
   const {data,error}=await db.auth.signInWithPassword({
-    email:$("aEmail").value.trim(),
-    password:$("aPassword").value
+    email:$("aEmail").value.trim(),password:$("aPassword").value
   });
-  if(error)return message("adminMsg",error.message);
+  if(error)return message("adminMsg",error.message,true);
   await routeUser(data.user);
 }
 
@@ -287,14 +445,13 @@ async function routeUser(user){
   const {data:profile,error}=await db.from("profiles")
     .select("*").eq("id",user.id).single();
   if(error)return alert("Profile error: "+error.message);
-
   currentProfile=profile;
   hide("auth");
   if(profile.role==="admin"){
-    show("adminDashboard");
+    show("adminDashboard");hide("customerDashboard");
     await loadAdmin();
   }else{
-    show("customerDashboard");
+    show("customerDashboard");hide("adminDashboard");
     await loadCustomer();
   }
 }
@@ -304,33 +461,88 @@ async function loadCustomer(){
     .select("*").eq("id",currentUser.id).single();
   if(error)return alert(error.message);
   currentProfile=profile;
-  $("customerName").textContent=profile.full_name || "Customer";
-  $("deliveryAddress").value=profile.address || "";
-  $("myReferral").textContent=profile.referral_code || "Not generated";
+  $("customerName").textContent=profile.full_name||"Customer";
+  $("deliveryAddress").value=profile.address||"";
+  $("myReferral").textContent=profile.referral_code||"Not generated";
+  $("myAccountInfo").textContent=
+    "Name: "+(profile.full_name||"—")+
+    " | Phone: "+(profile.phone||"—")+
+    " | Area: "+(profile.area||"—");
+
+  updateLocationDisplay(profile);
   await loadPrices();
   await Promise.all([
-    customerTable("mm_subscription_requests","myRequests"),
-    customerTable("payments","myPayments"),
-    customerTable("delivery_records","myDeliveries"),
+    customerTable("mm_subscription_requests","myRequests","customer_id"),
+    customerTable("payments","myPayments","customer_id"),
+    customerTable("delivery_records","myDeliveries","customer_id"),
     customerWallet()
   ]);
 }
 
-async function customerTable(table,id){
+function updateLocationDisplay(profile){
+  if(profile.latitude!=null&&profile.longitude!=null){
+    $("locationStatus").textContent="Your location has been saved.";
+    const url=`https://www.google.com/maps?q=${encodeURIComponent(profile.latitude+","+profile.longitude)}`;
+    $("myMapLink").href=url;
+    show("myMapLink");
+  }else{
+    $("locationStatus").textContent="Location has not been shared yet.";
+    hide("myMapLink");
+  }
+}
+
+async function saveMyLocation(){
+  if(!currentUser)return message("locationMsg","Please login first.",true);
+  if(!navigator.geolocation)
+    return message("locationMsg","Your browser does not support GPS location.",true);
+
+  $("locationBtn").disabled=true;
+  $("locationBtn").textContent="Getting your location...";
+
+  navigator.geolocation.getCurrentPosition(async position=>{
+    const latitude=position.coords.latitude;
+    const longitude=position.coords.longitude;
+
+    const {data,error}=await db.from("profiles").update({
+      latitude,longitude,location_updated_at:new Date().toISOString()
+    }).eq("id",currentUser.id).select().single();
+
+    $("locationBtn").disabled=false;
+    $("locationBtn").textContent="Update My Current Location";
+
+    if(error){
+      message("locationMsg","Could not save location: "+error.message,true);
+      return;
+    }
+    currentProfile=data;
+    updateLocationDisplay(data);
+    message("locationMsg","Your location has been saved successfully.");
+  },error=>{
+    $("locationBtn").disabled=false;
+    $("locationBtn").textContent="Share My Current Location";
+    let reason="Unable to get your location.";
+    if(error.code===1)reason="Location permission was denied. Please allow location access in your browser settings.";
+    if(error.code===2)reason="Your current location is unavailable. Please try again.";
+    if(error.code===3)reason="Location request timed out. Please try again.";
+    message("locationMsg",reason,true);
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
+
+async function customerTable(table,id,ownerColumn){
   const {data,error}=await db.from(table).select("*")
-    .eq("customer_id",currentUser.id).order("created_at",{ascending:false});
-  if(error){$(id).textContent=error.message;return;}
-  if(!data.length){$(id).textContent="No records yet.";return;}
+    .eq(ownerColumn,currentUser.id).order("created_at",{ascending:false});
+  if(error){$(id).textContent=error.message;return}
+  if(!data||!data.length){$(id).textContent="No records yet.";return}
   $(id).innerHTML="<div class='tablewrap'><table><tbody>"+
     data.map(row=>"<tr>"+Object.entries(row).map(([k,v])=>
-      "<td>"+esc(k)+": "+esc(v)+"</td>").join("")+"</tr>").join("")+
+      "<td><b>"+esc(k)+":</b> "+esc(v)+"</td>").join("")+"</tr>").join("")+
     "</tbody></table></div>";
 }
 
 async function customerWallet(){
   const {data,error}=await db.from("wallet_transactions").select("*")
     .eq("customer_id",currentUser.id).order("created_at",{ascending:false});
-  if(error){$("myWallet").textContent=error.message;return;}
+  if(error){$("myWallet").textContent=error.message;return}
   const total=(data||[]).reduce((sum,r)=>sum+Number(r.amount||0),0);
   $("myWallet").textContent="Bill Credit Balance: ₹"+total.toFixed(2);
 }
@@ -339,31 +551,30 @@ async function bookSubscription(){
   const size=$("milkSize").value;
   const qty=Number($("bottleQty").value);
   const address=$("deliveryAddress").value.trim();
-  if(!qty || qty<1 || !address)return message("bookingMsg","Enter a valid bottle quantity and delivery address.");
+  if(!Number.isInteger(qty)||qty<1||!address)
+    return message("bookingMsg","Enter a valid bottle quantity and delivery address.",true);
 
   const {error}=await db.from("mm_subscription_requests").insert({
-    customer_id:currentUser.id,
-    milk_size:size,
-    bottle_quantity:qty,
-    delivery_address:address,
-    plan_days:Number($("planDays").value),
-    status:"Pending"
+    customer_id:currentUser.id,milk_size:size,bottle_quantity:qty,
+    delivery_address:address,plan_days:Number($("planDays").value),status:"Pending"
   });
-  if(error)return message("bookingMsg","Request failed: "+error.message);
+  if(error)return message("bookingMsg","Request failed: "+error.message,true);
   message("bookingMsg","Subscription request submitted successfully!");
-  await customerTable("mm_subscription_requests","myRequests");
+  await customerTable("mm_subscription_requests","myRequests","customer_id");
 }
 
 async function loadPrices(){
-  const defaults={"price_500":"30","price_1000":"55","price_2000":"105"};
+  const defaults={price_500:"30",price_1000:"55",price_2000:"105"};
   const {data,error}=await db.from("mm_app_settings").select("*");
-  if(error){$("customerPrices").textContent=error.message;return;}
+  if(error){$("customerPrices").textContent=error.message;return}
   const settings={...defaults};
   (data||[]).forEach(r=>settings[r.key]=r.value);
+
   $("customerPrices").innerHTML=
     `<div class="price"><span>500 ml</span><b>₹${esc(settings.price_500)}</b></div>
      <div class="price"><span>1 Litre</span><b>₹${esc(settings.price_1000)}</b></div>
      <div class="price"><span>2 Litre</span><b>₹${esc(settings.price_2000)}</b></div>`;
+
   if($("price500"))$("price500").value=settings.price_500;
   if($("price1000"))$("price1000").value=settings.price_1000;
   if($("price2000"))$("price2000").value=settings.price_2000;
@@ -376,14 +587,13 @@ async function savePrices(){
     ["price_2000",$("price2000").value]
   ];
   if(items.some(x=>!Number(x[1])||Number(x[1])<1))
-    return message("priceMsg","Enter valid prices.");
+    return message("priceMsg","Enter valid prices.",true);
 
   for(const [key,value] of items){
     const {error}=await db.from("mm_app_settings").upsert(
-      {key,value,updated_at:new Date().toISOString()},
-      {onConflict:"key"}
+      {key,value,updated_at:new Date().toISOString()},{onConflict:"key"}
     );
-    if(error)return message("priceMsg","Price update failed: "+error.message);
+    if(error)return message("priceMsg","Price update failed: "+error.message,true);
   }
   message("priceMsg","Prices updated successfully.");
   await loadPrices();
@@ -398,30 +608,46 @@ async function loadAdmin(){
     db.from("delivery_records").select("*").order("created_at",{ascending:false}),
     db.from("customer_requests").select("*").order("created_at",{ascending:false})
   ]);
+
   const ids=["adminCustomers","adminRequests","adminPayments","adminDeliveries","adminCustomerRequests"];
-  for(let i=0;i<results.length;i++){
-    if(results[i].error){
-      $(ids[i]).innerHTML="<tr><td>"+esc(results[i].error.message)+"</td></tr>";
-    }
-  }
+  results.forEach((result,i)=>{
+    if(result.error)$(ids[i]).innerHTML="<tr><td>"+esc(result.error.message)+"</td></tr>";
+  });
+
+  const customers=results[0].data||[];
+  const requests=results[1].data||[];
+  $("statCustomers").textContent=customers.filter(c=>c.role==="customer").length;
+  $("statRequests").textContent=requests.length;
+
   if(results[0].data){
-    $("adminCustomers").innerHTML=results[0].data.map(r=>
-      `<tr><td>${esc(r.full_name)}</td><td>${esc(r.email)}</td>
-      <td>${esc(r.phone)}</td><td>${esc(r.area)}</td><td>${esc(r.role)}</td></tr>`
-    ).join("");
+    $("adminCustomers").innerHTML=customers.map(r=>{
+      let mapLink="Not shared";
+      if(r.latitude!=null&&r.longitude!=null){
+        const url="https://www.google.com/maps?q="+encodeURIComponent(r.latitude+","+r.longitude);
+        mapLink=`<a href="${url}" target="_blank" rel="noopener">View on Map ↗</a>`;
+      }
+      return `<tr>
+        <td>${esc(r.full_name)}</td><td>${esc(r.email)}</td>
+        <td>${esc(r.phone)}</td><td>${esc(r.area)}</td>
+        <td>${esc(r.address)}</td><td>${mapLink}</td>
+        <td>${esc(r.location_updated_at||"—")}</td><td>${esc(r.role)}</td>
+      </tr>`;
+    }).join("");
   }
+
   if(results[1].data){
-    $("adminRequests").innerHTML=results[1].data.map(r=>
+    $("adminRequests").innerHTML=requests.map(r=>
       `<tr><td>${esc(r.customer_id)}</td><td>${esc(r.milk_size)}</td>
       <td>${esc(r.bottle_quantity)}</td><td>${esc(r.delivery_address)}</td>
       <td>${esc(r.plan_days)} days</td><td>${esc(r.status)}</td>
-      <td><select onchange="updateRequest(${r.id},this.value)">
-      <option value="Pending" ${r.status==="Pending"?"selected":""}>Pending</option>
-      <option value="Approved" ${r.status==="Approved"?"selected":""}>Approved</option>
-      <option value="Rejected" ${r.status==="Rejected"?"selected":""}>Rejected</option>
+      <td><select onchange="updateRequest(${Number(r.id)},this.value)">
+        <option value="Pending" ${r.status==="Pending"?"selected":""}>Pending</option>
+        <option value="Approved" ${r.status==="Approved"?"selected":""}>Approved</option>
+        <option value="Rejected" ${r.status==="Rejected"?"selected":""}>Rejected</option>
       </select></td></tr>`
     ).join("");
   }
+
   if(results[2].data){
     $("adminPayments").innerHTML=results[2].data.map(r=>
       `<tr><td>${esc(r.customer_id)}</td><td>₹${esc(r.amount)}</td>
@@ -443,17 +669,13 @@ async function loadAdmin(){
 }
 
 async function updateRequest(id,status){
+  const allowed=["Pending","Approved","Rejected"];
+  if(!allowed.includes(status))return alert("Invalid status.");
   const {error}=await db.from("mm_subscription_requests")
     .update({status}).eq("id",id);
-  if(error){alert(error.message);return;}
+  if(error){alert(error.message);return}
   alert("Request status updated.");
   await loadAdmin();
-}
-
-function esc(value){
-  return String(value??"").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
 }
 
 async function logout(){
@@ -464,8 +686,9 @@ async function logout(){
 }
 
 async function start(){
-  const {data:{session}}=await db.auth.getSession();
-  if(session)await routeUser(session.user);
+  const {data,error}=await db.auth.getSession();
+  if(error){console.error(error);return}
+  if(data.session)await routeUser(data.session.user);
 }
 start();
 </script>
