@@ -202,6 +202,7 @@ footer{margin-top:25px;background:#064b30;color:#e6f5e9;padding:24px;text-align:
       <div class="panel-card"><div class="panel-head"><h3>Location Overview</h3></div><div class="admin-map">📍 Customer map links appear<br>when customers share their GPS location.</div><p class="muted">Use each customer's Google Maps link in the customer table.</p></div>
     </div>
     <div class="panel-card" id="adminRequestsCard"><div class="panel-head"><h3>Subscription Requests</h3></div><div class="table-wrap"><table><thead><tr><th>Customer ID</th><th>Size</th><th>Bottles</th><th>Address</th><th>Plan</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminRequests"></tbody></table></div></div>
+    <div class="panel-card" id="adminReferralsCard"><div class="panel-head"><h3>Referral Rewards</h3><span class="status">₹50 + ₹50</span></div><p class="muted">When a referred customer's first payment is verified as paid, click Verify & Credit. The system prevents duplicate rewards.</p><div class="table-wrap"><table><thead><tr><th>New Customer</th><th>Referred By</th><th>Reward Status</th><th>Action</th></tr></thead><tbody id="adminReferrals"><tr><td colspan="4">Loading...</td></tr></tbody></table></div><div id="adminReferralMsg" class="message hidden"></div></div>
     <div class="panel-card" id="adminPaymentsCard"><div class="panel-head"><h3>Payments</h3></div><div class="table-wrap"><table><thead><tr><th>Customer ID</th><th>Amount</th><th>Status</th><th>Reference</th></tr></thead><tbody id="adminPayments"></tbody></table></div></div>
     <div class="panel-card" id="adminDeliveriesCard"><div class="panel-head"><h3>Delivery Records</h3></div><div class="table-wrap"><table><thead><tr><th>Customer ID</th><th>Date</th><th>Quantity</th><th>Status</th></tr></thead><tbody id="adminDeliveries"></tbody></table></div></div>
     <div class="panel-card"><div class="panel-head"><h3>Customer Requests</h3></div><div class="table-wrap"><table><thead><tr><th>Customer ID</th><th>Type</th><th>Reason</th><th>Status</th></tr></thead><tbody id="adminCustomerRequests"></tbody></table></div></div>
@@ -255,8 +256,8 @@ async function customerSignup(){
   const {error:pe}=await db.from("profiles").update({full_name:name,phone,email,address,area,pincode}).eq("id",data.user.id);
   if(pe)return msg("customerMsg","Account created, but profile update failed: "+pe.message,true);
   if(referral){
-    const {data:ref}=await db.from("profiles").select("id").eq("referral_code",referral).maybeSingle();
-    if(ref&&ref.id!==data.user.id)await db.from("profiles").update({referred_by:ref.id}).eq("id",data.user.id);
+    const {error:refError}=await db.rpc("mm_apply_referral_code",{p_code:referral});
+    if(refError)return msg("customerMsg","Account created, but referral code could not be applied: "+refError.message+". You can still continue and contact support.",true);
   }
   await routeUser(data.user);
 }
@@ -296,7 +297,8 @@ async function loadCustomer(){
     customerTable("mm_subscription_requests","myRequests","customer_id"),
     customerTable("payments","myPayments","customer_id"),
     customerTable("delivery_records","myDeliveries","customer_id"),
-    customerWallet()
+    customerWallet(),
+    loadCustomerReferrals()
   ]);
 }
 function updateLocationDisplay(p){
@@ -337,6 +339,33 @@ async function customerWallet(){
   if(error){$("walletPreview").textContent="—";$("walletPreview").insertAdjacentHTML("afterend",`<div class="fetch-note">Wallet data: ${esc(error.message)}</div>`);return}
   const total=(data||[]).reduce((s,r)=>s+Number(r.amount||0),0);
   $("walletPreview").textContent="₹"+total.toFixed(2);
+}
+async function loadCustomerReferrals(){
+  const code=currentProfile?.referral_code||"";
+  const {data,error}=await db.from("mm_referral_rewards").select("id,status,referred_customer_id,referrer_reward,referred_reward,created_at").eq("referrer_id",currentUser.id).order("created_at",{ascending:false});
+  if(error){window.mmReferralRows=[];window.mmReferralError=error.message;return}
+  window.mmReferralRows=data||[];window.mmReferralError="";
+  const total=window.mmReferralRows.filter(r=>r.status==="credited").length;
+  const earned=window.mmReferralRows.filter(r=>r.status==="credited").reduce((n,r)=>n+Number(r.referrer_reward||50),0);
+  const pending=window.mmReferralRows.filter(r=>r.status!=="credited").length;
+  const stats=$("referralStats");
+  if(stats)stats.innerHTML=`<div class="cards" style="margin:12px 0"><div class="mini-card"><small>Total Referrals Rewarded</small><strong>${total}</strong></div><div class="mini-card"><small>Pending Rewards</small><strong>${pending}</strong></div><div class="mini-card"><small>Total Earned</small><strong>₹${earned.toFixed(2)}</strong></div></div>`;
+  const history=$("referralHistory");
+  if(history)history.innerHTML=error?`<div class="fetch-note">${esc(error.message)}</div>`:window.mmReferralRows.length?`<div class="table-wrap"><table><thead><tr><th>Date</th><th>Reward</th><th>Status</th></tr></thead><tbody>${window.mmReferralRows.map(r=>`<tr><td>${esc(new Date(r.created_at).toLocaleDateString())}</td><td>₹${esc(r.referrer_reward)}</td><td><span class="status">${esc(r.status)}</span></td></tr>`).join("")}</tbody></table></div>`:"No referrals yet. Share your link to invite friends!";
+}
+function shareReferralWhatsApp(){
+  const code=currentProfile?.referral_code;
+  if(!code)return alert("Your referral code is not available yet. Please refresh or contact support.");
+  if(!/^https?:$/.test(location.protocol))return alert("Please open the published MILK MOOD website over HTTPS before sharing your referral link.");
+  const link=location.origin+location.pathname+"?ref="+encodeURIComponent(code);
+  const text=`🥛 Discover MILK MOOD!\n\nEnjoy fresh daily milk delivered to your doorstep.\n\n🎁 Join MILK MOOD using my referral link and get ₹50 Bill Credit after your first successful paid subscription.\nI'll also earn ₹50 Bill Credit when you join!\n\n👉 Join Now: ${link}\n\nMILK MOOD – Your Daily Milk, Your Daily Mood! 💚`;
+  window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");
+}
+async function adminCreditReferral(customerId){
+  const {data,error}=await db.rpc("mm_credit_referral_rewards",{p_referred_customer:customerId});
+  if(error){msg("adminReferralMsg","Could not credit reward: "+error.message,true);return}
+  msg("adminReferralMsg",data?.message||"Referral reward processed successfully.");
+  await loadAdmin();
 }
 async function bookSubscription(){
   const qty=Number($("bottleQty").value),address=$("deliveryAddress").value.trim();
@@ -381,9 +410,10 @@ async function loadAdmin(){
     db.from("mm_subscription_requests").select("*").order("created_at",{ascending:false}),
     db.from("payments").select("*").order("created_at",{ascending:false}),
     db.from("delivery_records").select("*").order("created_at",{ascending:false}),
-    db.from("customer_requests").select("*").order("created_at",{ascending:false})
+    db.from("customer_requests").select("*").order("created_at",{ascending:false}),
+    db.from("mm_referral_rewards").select("referred_customer_id,status").order("created_at",{ascending:false})
   ]);
-  const [customers,requests,payments,deliveries,customerRequests]=results.map(x=>x.data||[]);
+  const [customers,requests,payments,deliveries,customerRequests,rewardRows]=results.map(x=>x.data||[]);
   $("statCustomers").textContent=customers.filter(x=>x.role==="customer").length;
   $("statRequests").textContent=requests.length;$("statPayments").textContent=payments.length;$("statDeliveries").textContent=deliveries.length;
   $("adminCustomers").innerHTML=results[0].error?"<tr><td>"+esc(results[0].error.message)+"</td></tr>":customers.map(r=>{
@@ -393,6 +423,9 @@ async function loadAdmin(){
   $("adminRequests").innerHTML=results[1].error?"<tr><td>"+esc(results[1].error.message)+"</td></tr>":requests.map(r=>`<tr><td>${esc(r.customer_id)}</td><td>${esc(r.milk_size)}</td><td>${esc(r.bottle_quantity)}</td><td>${esc(r.delivery_address)}</td><td>${esc(r.plan_days)} days</td><td>${esc(r.status)}</td><td><select onchange="updateRequest(${Number(r.id)},this.value)"><option ${r.status==="Pending"?"selected":""}>Pending</option><option ${r.status==="Approved"?"selected":""}>Approved</option><option ${r.status==="Rejected"?"selected":""}>Rejected</option></select></td></tr>`).join("");
   $("adminPayments").innerHTML=results[2].error?"<tr><td>"+esc(results[2].error.message)+"</td></tr>":payments.map(r=>`<tr><td>${esc(r.customer_id)}</td><td>₹${esc(r.amount)}</td><td>${esc(r.status)}</td><td>${esc(r.payment_reference)}</td></tr>`).join("");
   $("adminDeliveries").innerHTML=results[3].error?"<tr><td>"+esc(results[3].error.message)+"</td></tr>":deliveries.map(r=>`<tr><td>${esc(r.customer_id)}</td><td>${esc(r.delivery_date)}</td><td>${esc(r.quantity_ml)} ml</td><td>${esc(r.status)}</td></tr>`).join("");
+  const rewardMap=new Map(rewardRows.map(r=>[r.referred_customer_id,r.status]));
+  const referred=customers.filter(c=>c.role==="customer"&&c.referred_by);
+  $("adminReferrals").innerHTML=results[0].error?`<tr><td colspan="4">${esc(results[0].error.message)}</td></tr>`:referred.length?referred.map(c=>{const status=rewardMap.get(c.id);return `<tr><td>${esc(c.full_name||c.id)}</td><td>${esc(customers.find(x=>x.id===c.referred_by)?.full_name||c.referred_by)}</td><td>${status==="credited"?'<span class="status">Credited</span>':status==="pending"?'<span class="status">Pending payment</span>':'<span class="status">Awaiting first payment</span>'}</td><td>${status==="credited"?'—':`<button class="soft" onclick="adminCreditReferral('${c.id}')">Verify & Credit ₹50 + ₹50</button>`}</td></tr>`}).join(""):`<tr><td colspan="4">No referred customers yet.</td></tr>`;
   $("adminCustomerRequests").innerHTML=results[4].error?"<tr><td>"+esc(results[4].error.message)+"</td></tr>":customerRequests.map(r=>`<tr><td>${esc(r.customer_id)}</td><td>${esc(r.request_type)}</td><td>${esc(r.reason)}</td><td>${esc(r.status)}</td></tr>`).join("");
 }
 async function updateRequest(id,status){
@@ -412,18 +445,25 @@ function showCustomerSection(section,button){
     subscription:$("myRequests").innerHTML,
     payments:$("myPayments").innerHTML,
     deliveries:$("myDeliveries").innerHTML,
-    referral:`<p>Your referral code:</p><div class="referral-code">${esc(currentProfile?.referral_code||"Not generated")}</div><p class="muted">Eligible rewards are credited after the referred customer's first successful paid subscription.</p>`,
+    referral:`<h3>Invite Friends. Earn Bill Credits.</h3><p>Your unique referral code:</p><div class="referral-code">${esc(currentProfile?.referral_code||"Not generated")}</div><button class="primary" style="margin-top:12px" onclick="shareReferralWhatsApp()">Share on WhatsApp ↗</button><p class="muted">Your friend gets ₹50 Bill Credit and you get ₹50 Bill Credit after their first successful paid subscription is verified by MILK MOOD.</p><p class="muted">Every new customer can also share their own referral link. There is no referral-chain limit. Rewards are one-time per new customer and are usable only on milk bills, not cash withdrawals.</p><div id="referralStats"></div><div class="panel-card"><h3>Referral History</h3><div id="referralHistory">Loading...</div></div>`, 
     wallet:`<h2>${esc($("walletPreview").textContent)}</h2><p class="muted">Bill credit balance. Not available for cash withdrawal.</p>`,
     account:`<p><b>Name:</b> ${esc(currentProfile?.full_name)}</p><p><b>Email:</b> ${esc(currentProfile?.email)}</p><p><b>Phone:</b> ${esc(currentProfile?.phone)}</p><p><b>Address:</b> ${esc(currentProfile?.address)}</p><p><b>Area:</b> ${esc(currentProfile?.area)}</p>`
   };
   $("customerDetailContent").innerHTML=content[section]||"";
+  if(section==="referral")loadCustomerReferrals();
 }
 async function logout(){
   await db.auth.signOut();currentUser=null;currentProfile=null;
   hide("customerDashboard");hide("adminDashboard");show("login");show("features");show("home");showAuth("customer");
   window.scrollTo({top:0,behavior:"smooth"});
 }
+function captureReferralLink(){
+  const code=new URLSearchParams(location.search).get("ref");
+  if(code){const field=$("cReferral");if(field)field.value=code.trim().toUpperCase();toggleSignupIfNeeded();}
+}
+function toggleSignupIfNeeded(){const panel=$("signupFields");if(panel?.classList.contains("hidden"))panel.classList.remove("hidden");}
 async function start(){
+  captureReferralLink();
   const {data,error}=await db.auth.getSession();
   if(error){console.error(error);return}
   if(data.session)await routeUser(data.session.user);
