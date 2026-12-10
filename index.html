@@ -58,7 +58,7 @@ footer{margin-top:25px;background:#064b30;color:#e6f5e9;padding:24px;text-align:
 .product-tile>span{font-size:35px}.product-tile div{flex:1}.product-tile small{display:block;color:#738078;margin-top:4px}.product-tile em{font-style:normal;color:#138345;font-size:22px;font-weight:900}
 .plan-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .plan-choice{padding:18px;border:1px solid #dbe8df;border-radius:17px;background:#fff;text-align:left;cursor:pointer;color:#183d2b}
-.plan-choice b{display:block;font-size:23px;color:#168044}.plan-choice small{display:block;color:#738078;margin-top:5px}.plan-choice.active{border:2px solid #269d54;background:#f0faf3}.plan-choice:disabled{opacity:.55;cursor:not-allowed;background:#f3f5f3;border-style:dashed}
+.plan-choice b{display:block;font-size:23px;color:#168044}.plan-choice small{display:block;color:#738078;margin-top:5px}.plan-choice.active{border:2px solid #269d54;background:#f0faf3}
 .payment-panel{padding:16px;background:#f5fbf7;border:1px solid #dcece1;border-radius:16px}
 .upi-detail{padding:14px;background:#fff;border:1px dashed #b8d7c2;border-radius:12px;overflow-wrap:anywhere}
 .wallet-highlight{border:1px solid #bfe6cc;background:linear-gradient(145deg,#f2fbf4,#fff)}
@@ -176,10 +176,10 @@ footer{margin-top:25px;background:#064b30;color:#e6f5e9;padding:24px;text-align:
             <div class="booking-step-pill active" id="stepPill1">1. MILK</div><div class="booking-step-pill" id="stepPill2">2. DAYS</div><div class="booking-step-pill" id="stepPill3">3. LITRE</div><div class="booking-step-pill" id="stepPill4">4. DETAILS</div><div class="booking-step-pill" id="stepPill5">5. SUMMARY</div><div class="booking-step-pill" id="stepPill6">6. PAYMENT</div>
           </div>
           <div class="booking-step" id="bookingStep1"><div class="step-intro"><small>STEP 1 OF 6</small><h4>Choose your milk</h4><p>Fresh daily milk from MILK MOOD.</p></div><div class="product-tile"><span>🥛</span><div><b>MILK MOOD Fresh Milk</b><small>Fresh milk delivered to your doorstep</small></div><em>✓</em></div></div>
-          <div class="booking-step hidden" id="bookingStep2"><div class="step-intro"><small>STEP 2 OF 6</small><h4>Choose plan duration</h4><p>Select a paid 15-day trial first. The 30-day monthly plan becomes selectable after your trial is completed and payment is verified.</p></div><div class="plan-choice-grid" id="planChoiceGrid"><div class="plan-choice active"><b>15 DAYS</b><small>Paid Trial</small></div><button type="button" class="plan-choice" disabled><b>30 DAYS</b><small>Monthly Plan</small><small>Available after trial</small></button></div><select id="planDays" class="hidden" onchange="updateBuySummary()"><option value="15">15 Days – Paid Trial</option><option value="30">30 Days – Monthly Plan</option></select><div class="fetch-note">No automatic renewal. You decide when to book the next 30-day plan.</div></div>
+          <div class="booking-step hidden" id="bookingStep2"><div class="step-intro"><small>STEP 2 OF 6</small><h4>Choose plan duration</h4><p>You can choose either plan. We recommend trying the paid 15-day plan first.</p></div><div class="plan-choice-grid" id="planChoiceGrid"><button type="button" class="plan-choice active" onclick="choosePlanDays(15)"><b>15 DAYS</b><small>Paid Trial · Recommended</small></button><button type="button" class="plan-choice" onclick="choosePlanDays(30)"><b>30 DAYS</b><small>Monthly Plan</small><small>Available anytime</small></button></div><select id="planDays" class="hidden" onchange="updateBuySummary()"><option value="15">15 Days – Paid Trial</option><option value="30">30 Days – Monthly Plan</option></select><div class="fetch-note">No automatic renewal. You decide when to book the next 30-day plan.</div></div>
           <div class="booking-step hidden" id="bookingStep3"><div class="step-intro"><small>STEP 3 OF 6</small><h4>Choose daily volume</h4><p>Select how many litres you need each day.</p></div><div class="milk-size-grid" role="group" aria-label="Choose milk quantity"><button type="button" class="milk-size-option active" data-size="500" onclick="selectMilkSize(500,this)"><strong>500 ml</strong><small>₹30 / bottle</small></button><button type="button" class="milk-size-option" data-size="1000" onclick="selectMilkSize(1000,this)"><strong>1 Litre</strong><small>₹55 / bottle</small></button><button type="button" class="milk-size-option" data-size="2000" onclick="selectMilkSize(2000,this)"><strong>2 Litre</strong><small>₹105 / bottle</small></button></div><input id="milkSize" type="hidden" value="500"></div>
           <div class="booking-step hidden" id="bookingStep4"><div class="step-intro"><small>STEP 4 OF 6</small><h4>Delivery details</h4><p>Confirm the quantity and address for daily delivery.</p></div><div class="field"><label>BOTTLES PER DELIVERY</label><input id="bottleQty" type="number" min="1" value="1" oninput="updateBuySummary()"></div><div class="field"><label>DELIVERY ADDRESS</label><input id="deliveryAddress" placeholder="House, street, landmark"></div></div>
-          <div class="booking-step hidden" id="bookingStep5"><div class="step-intro"><small>STEP 5 OF 6</small><h4>Review your subscription</h4><p>Check the plan total and wallet credit before continuing.</p></div><div class="buy-summary"><span><small id="buyTotalLabel">Estimated 15-day trial total</small><br><b id="buyTotal">₹450</b></span><span class="status" id="buyPlanTag">Paid Trial</span></div><div class="fetch-note">💚 Earn 2% cashback after your eligible paid subscription is verified. Cashback is based on the amount actually paid, excluding wallet credit.</div><div class="field"><label>USE WALLET CREDIT (OPTIONAL)</label><input id="walletUse" type="number" min="0" step="0.01" value="0" placeholder="Amount to use"><small id="walletAvailable" class="muted">Available wallet: ₹0.00</small></div></div>
+          <div class="booking-step hidden" id="bookingStep5"><div class="step-intro"><small>STEP 5 OF 6</small><h4>Review your subscription</h4><p>Check the plan total and wallet credit before continuing.</p></div><div class="buy-summary"><span><small id="buyTotalLabel">Estimated 15-day trial total</small><br><b id="buyTotal">₹450</b></span><span class="status" id="buyPlanTag">Paid Trial</span></div><div class="fetch-note">💚 Earn 2% cashback after your eligible paid subscription is verified. Cashback is based on the amount actually paid, excluding wallet credit.</div><input id="walletUse" type="hidden" value="0"><div class="fetch-note" id="walletAutoApplyNote">Your available wallet credit will be automatically applied to this subscription. Remaining amount is payable by UPI.</div></div>
           <div class="booking-step hidden" id="bookingStep6"><div class="step-intro"><small>STEP 6 OF 6</small><h4>Complete payment</h4><p>Pay using the UPI ID or QR set by MILK MOOD admin. Your plan starts after verification.</p></div><div id="paymentBox" class="payment-panel hidden"><p id="paymentAmountText" class="muted"></p><div id="upiDetails" class="upi-detail"></div><img id="upiQrImage" class="hidden" alt="MILK MOOD UPI QR" style="width:220px;max-width:100%;margin:12px auto;border-radius:12px;border:1px solid #dce7de"><div class="field"><label>UPI UTR / TRANSACTION REFERENCE</label><input id="upiReference" placeholder="Enter UPI reference after payment"></div><button class="primary" style="width:100%" onclick="submitUpiReference()">Submit Payment Reference</button><div id="paymentMsg" class="message hidden"></div></div></div>
           <div class="booking-nav"><button class="outline" id="bookingBack" onclick="bookingPrev()" disabled>← Back</button><button class="primary" id="bookingNext" onclick="bookingNext()">Next →</button></div><div id="bookingMsg" class="message hidden"></div>
         </div>
@@ -282,12 +282,10 @@ async function bookingNext(){
 function renderPlanChoices(){
   const grid=$("planChoiceGrid");if(!grid)return;
   const select=$("planDays");
-  const hasTrial=[...select.options].some(o=>Number(o.value)===15);
-  const canMonthly=[...select.options].some(o=>Number(o.value)===30);
   const selected=Number(select.value||15);
   grid.innerHTML=
-    `<button type="button" class="plan-choice ${selected===15?"active":""}" ${hasTrial?"":"disabled"} onclick="choosePlanDays(15)"><b>15 DAYS</b><small>Paid Trial</small><small>First subscription</small></button>`+
-    `<button type="button" class="plan-choice ${selected===30?"active":""}" ${canMonthly?"":"disabled"} onclick="choosePlanDays(30)"><b>30 DAYS</b><small>Monthly Plan</small><small>${canMonthly?"Manual renewal":"Available after trial"}</small></button>`;
+    `<button type="button" class="plan-choice ${selected===15?"active":""}" onclick="choosePlanDays(15)"><b>15 DAYS</b><small>Paid Trial · Recommended</small></button>`+
+    `<button type="button" class="plan-choice ${selected===30?"active":""}" onclick="choosePlanDays(30)"><b>30 DAYS</b><small>Monthly Plan</small><small>Available anytime</small></button>`;
 }
 function choosePlanDays(days){$("planDays").value=String(days);renderPlanChoices();updateBuySummary()}
 
@@ -370,15 +368,8 @@ async function loadCustomer(){
 }
 async function loadPlanEligibility(){
   const {data,error}=await db.rpc("mm_customer_plan_status");
-  if(error){const select=$("planDays");select.innerHTML='<option value="15">15 Days – Paid Trial</option><option value="30">30 Days – Monthly Plan</option>';select.value="15";if($("planEligibilityNote"))$("planEligibilityNote").textContent="15-day paid trial is available first. The 30-day monthly plan is shown and unlocks after trial completion and payment verification.";renderPlanChoices();return}
-  const canTrial=!!data?.can_book_trial,canMonthly=!!data?.can_book_monthly;
-  const select=$("planDays");select.innerHTML="";
-  select.add(new Option("15 Days – Paid Trial","15"));
-  select.add(new Option("30 Days – Monthly Plan","30"));
-  select.disabled=false;
-  if(!canTrial&&canMonthly)select.value="30";
-  else select.value="15";
-  if($("planEligibilityNote"))$("planEligibilityNote").textContent=canTrial?"Choose the paid 15-day trial first. The 30-day monthly plan is shown and will unlock after your trial is completed and payment is verified.":canMonthly?"Your paid trial is complete. Both plan details are shown; you can now choose the 30-day monthly plan. Renewal is manual; no automatic payment or renewal.":"Your current subscription request is awaiting payment verification. You can book the next plan after it is approved.";
+  const select=$("planDays");select.innerHTML='<option value="15">15 Days – Paid Trial</option><option value="30">30 Days – Monthly Plan</option>';select.disabled=false;select.value="15";
+  if($("planEligibilityNote"))$("planEligibilityNote").textContent="Choose any plan: 15-day paid trial (recommended for trying MILK MOOD) or 30-day monthly plan. Both are available from the beginning. Renewal is manual; no automatic payment.";
   renderPlanChoices();updateBuySummary();
 }
 function updateLocationDisplay(p){
@@ -416,13 +407,13 @@ async function customerTable(table,id,col){
 }
 async function customerWallet(){
   const {data,error}=await db.from("wallet_transactions").select("*").eq("customer_id",currentUser.id).order("created_at",{ascending:false});
-  if(error){walletBalance=0;const balance=$("walletBalanceDisplay");if(balance)balance.textContent="—";$("walletAvailable").textContent="Wallet data: "+error.message;return}
+  if(error){walletBalance=0;const balance=$("walletBalanceDisplay");if(balance)balance.textContent="—";const note=$("walletAutoApplyNote");if(note)note.textContent="Wallet data could not load. Please refresh or contact MILK MOOD support.";return}
   const rows=data||[];walletBalance=rows.reduce((sum,r)=>sum+Number(r.amount||0),0);
   const cashbackTotal=rows.filter(r=>r.transaction_type==="subscription_cashback").reduce((sum,r)=>sum+Number(r.amount||0),0);
   if($("cashbackPreview"))$("cashbackPreview").textContent="₹"+cashbackTotal.toFixed(2);
   const walletDisplay=$("walletBalanceDisplay");if(walletDisplay)walletDisplay.textContent="₹"+walletBalance.toFixed(2);
-  if($("walletAvailable"))$("walletAvailable").textContent="Available wallet: ₹"+walletBalance.toFixed(2);
-  if($("walletUse"))$("walletUse").max=walletBalance.toFixed(2);
+  if($("walletUse"))$("walletUse").value=walletBalance.toFixed(2);
+  if($("walletAutoApplyNote"))$("walletAutoApplyNote").textContent=`Your available wallet credit (₹${walletBalance.toFixed(2)}) will be automatically applied to this subscription, up to the plan total. Any remaining amount is payable by UPI.`;
   window.mmWalletRows=rows;
 }
 function renderWalletHistory(){
@@ -444,14 +435,26 @@ async function loadCustomerReferrals(){
   const history=$("referralHistory");
   if(history)history.innerHTML=error?`<div class="fetch-note">${esc(error.message)}</div>`:window.mmReferralRows.length?`<div class="table-wrap"><table><thead><tr><th>Date</th><th>Reward</th><th>Status</th></tr></thead><tbody>${window.mmReferralRows.map(r=>`<tr><td>${esc(new Date(r.created_at).toLocaleDateString())}</td><td>₹${esc(r.referrer_reward)}</td><td><span class="status">${esc(r.status)}</span></td></tr>`).join("")}</tbody></table></div>`:"No referrals yet. Share your link to invite friends!";
 }
-function shareReferralWhatsApp(){
+function referralMessage(){
   const code=currentProfile?.referral_code;
-  if(!code)return alert("Your referral code is not available yet. Please refresh or contact support.");
-  if(!/^https?:$/.test(location.protocol))return alert("Please open the published MILK MOOD website over HTTPS before sharing your referral link.");
+  if(!code)throw new Error("Your referral code is not available yet. Please refresh or contact support.");
   const link=location.origin+location.pathname+"?ref="+encodeURIComponent(code);
-  const text=`🥛 Discover MILK MOOD!\n\nEnjoy fresh daily milk delivered to your doorstep.\n\n🎁 Join MILK MOOD using my referral link and get ₹50 Bill Credit after your first successful paid subscription.\nI'll also earn ₹50 Bill Credit when you join!\n\n👉 Join Now: ${link}\n\nMILK MOOD – Your Daily Milk, Your Daily Mood! 💚`;
-  window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");
+  return `🥛 Discover MILK MOOD!\n\nEnjoy fresh daily milk delivered to your doorstep.\n\n🎁 Join MILK MOOD using my referral link. You get ₹50 bill credit after your first successful paid subscription, and I get ₹50 too!\n\n👉 Join Now: ${link}\nReferral Code: ${code}\n\nMILK MOOD – Your Daily Milk, Your Daily Mood! 💚`;
 }
+function openWhatsAppApp(phone,text){
+  const digits=phone?phone.replace(/\D/g,""):"";
+  const target=digits?`whatsapp://send?phone=${encodeURIComponent(digits)}&text=${encodeURIComponent(text)}`:`whatsapp://send?text=${encodeURIComponent(text)}`;
+  window.location.href=target;
+}
+function shareReferralWhatsApp(){
+  try{openWhatsAppApp("",referralMessage())}catch(e){alert(e.message)}
+}
+function sendReferralToPhone(){
+  const field=$("referralPhone"),raw=(field?.value||"").replace(/\D/g,"");
+  if(raw.length!==10)return alert("Please enter a valid 10-digit Indian mobile number.");
+  try{openWhatsAppApp("91"+raw,referralMessage())}catch(e){alert(e.message)}
+}
+
 async function adminCreditReferral(customerId){
   const {data,error}=await db.rpc("mm_credit_referral_rewards",{p_referred_customer:customerId});
   if(error){msg("adminReferralMsg","Could not credit reward: "+error.message,true);return}
@@ -459,16 +462,15 @@ async function adminCreditReferral(customerId){
   await loadAdmin();
 }
 async function adminVerifyPayment(paymentId){
-  if(!confirm("Verify that this UPI payment is visible in your bank/UPI account and approve the subscription?"))return;
+  if(!confirm("Verify the submitted payment (or wallet-only request) and approve the subscription?"))return;
   const {data,error}=await db.rpc("mm_admin_verify_payment",{p_payment_id:paymentId});
   if(error){alert("Verification failed: "+error.message);return}
   alert(data?.message||"Payment verified.");await loadAdmin();
 }
 async function bookSubscription(){
   const qty=Number($("bottleQty").value),address=$("deliveryAddress").value.trim();
-  const walletUse=Number($("walletUse")?.value||0);
+  const walletUse=walletBalance;
   if(!Number.isInteger(qty)||qty<1||!address)return msg("bookingMsg","Enter a valid bottle quantity and delivery address.",true);
-  if(!Number.isFinite(walletUse)||walletUse<0||walletUse>walletBalance)return msg("bookingMsg","Enter a valid wallet amount within your available balance.",true);
   msg("bookingMsg","Creating subscription and payment record...");
   const planDays=Number($("planDays").value);
   if(![15,30].includes(planDays))return msg("bookingMsg","Please select an available subscription plan.",true);
@@ -568,12 +570,12 @@ function showCustomerSection(section,button){
     subscription:$("myRequests").innerHTML,
     payments:$("myPayments").innerHTML,
     deliveries:$("myDeliveries").innerHTML,
-    referral:`<h3>🎁 Invite Friends. Both Earn ₹50</h3><p>Your unique referral code (share with a new customer):</p><div class="referral-code">${esc(currentProfile?.referral_code||"Not generated")}</div><button class="primary" style="margin-top:12px" onclick="shareReferralWhatsApp()">Share on WhatsApp ↗</button><p class="muted">After your friend completes their first paid subscription and admin verifies payment, ₹50 bill credit is added to your wallet and ₹50 to your friend’s wallet. Each new customer can receive this welcome reward only once.</p><p class="muted">Every new customer can also share their own referral link. There is no referral-chain limit. Rewards are one-time per new customer and are usable only on milk bills, not cash withdrawals.</p><div id="referralStats"></div><div class="panel-card"><h3>Referral History</h3><div id="referralHistory">Loading...</div></div>`, 
+    referral:`<h3>🎁 Invite Friends. Both Earn ₹50</h3><p>Your unique referral code (share with a new customer):</p><div class="referral-code">${esc(currentProfile?.referral_code||"Not generated")}</div><button class="primary" style="margin-top:12px" onclick="shareReferralWhatsApp()">Share on WhatsApp ↗</button><div class="field" style="margin-top:16px"><label>NEW CUSTOMER MOBILE NUMBER</label><input id="referralPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit mobile number"><button class="outline" style="margin-top:8px;width:100%" onclick="sendReferralToPhone()">Send Referral on WhatsApp</button><small class="muted">WhatsApp will open with a ready message. You can review and send it.</small></div><p class="muted">After your friend completes their first paid subscription and admin verifies payment, ₹50 bill credit is automatically added to your wallet and ₹50 to your friend’s wallet. Each new customer can receive this welcome reward only once.</p><p class="muted">Every new customer can also share their own referral link. There is no referral-chain limit. Rewards are one-time per new customer and are usable only on milk bills, not cash withdrawals.</p><div id="referralStats"></div><div class="panel-card"><h3>Referral History</h3><div id="referralHistory">Loading...</div></div>`, 
     wallet:`<div class="wallet-balance-panel"><small>AVAILABLE WALLET BALANCE</small><h2 id="walletBalanceDisplay">₹${walletBalance.toFixed(2)}</h2><p class="muted">Bill credit balance. Use it on your next milk subscription. Not available for cash withdrawal.</p></div><h3>Wallet Transaction History</h3><div id="walletHistory">Loading...</div>`,
     account:`<p><b>Name:</b> ${esc(currentProfile?.full_name)}</p><p><b>Email:</b> ${esc(currentProfile?.email)}</p><p><b>Phone:</b> ${esc(currentProfile?.phone)}</p><p><b>Address:</b> ${esc(currentProfile?.address)}</p><p><b>Area:</b> ${esc(currentProfile?.area)}</p>`
   };
   $("customerDetailContent").innerHTML=content[section]||"";
-  if(section==="wallet")renderWalletHistory();
+  if(section==="wallet"){renderWalletHistory();customerWallet();}
   if(section==="referral")loadCustomerReferrals();
 }
 async function logout(){
