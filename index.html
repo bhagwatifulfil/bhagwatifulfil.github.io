@@ -31,7 +31,7 @@ button,input,select{font:inherit}button{cursor:pointer;border:0}.hidden{display:
 .workspace{display:grid;grid-template-columns:218px minmax(0,1fr);gap:18px;align-items:start}.sidebar{background:linear-gradient(180deg,#075b38,#06452d);color:#fff;border-radius:19px;padding:17px 12px;position:sticky;top:15px;box-shadow:var(--shadow)}.side-brand{display:flex;align-items:center;gap:9px;padding:3px 7px 17px;border-bottom:1px solid #ffffff35;margin-bottom:12px}.side-brand .brand-mark{width:39px;height:39px}.side-brand b{font-size:14px;letter-spacing:.5px}.side-brand small{display:block;font-size:10px;color:#cce7d4;margin-top:3px}
 .side-nav{display:grid;gap:5px}.side-nav button{background:transparent;color:#e1f1e5;text-align:left;padding:11px 12px;border-radius:10px;font-size:12px;font-weight:750}.side-nav button:hover,.side-nav button.active{background:#c7f4c9;color:#075b38}.side-nav .logout{color:#ffd1c8;margin-top:12px}
 .main-panel{min-width:0}.welcome{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:2px 0 17px;flex-wrap:wrap}.welcome h2{margin:0;font-size:24px;letter-spacing:-.5px}.welcome p{margin:4px 0 0;color:var(--muted);font-size:12px}.welcome-actions{display:flex;align-items:center;gap:9px}
-.panel-title{font-size:16px;margin:0 0 14px;color:#1c3d2a}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:15px}.mini-card,.panel-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:var(--shadow);min-width:0}.mini-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.mini-icon{width:39px;height:39px;border-radius:12px;background:#e9f6ec;display:grid;place-items:center;font-size:19px}.mini-card small{font-size:11px;color:var(--muted)}.mini-card strong{display:block;font-size:25px;color:#173d28;margin:10px 0 3px}.mini-card .sub{font-size:10px;color:#6d8976}
+.panel-title{font-size:16px;margin:0 0 14px;color:#1c3d2a}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:15px}.mini-card,.panel-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:var(--shadow);min-width:0}.mini-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.mini-icon{width:39px;height:39px;border-radius:12px;background:#e9f6ec;display:grid;place-items:center;font-size:19px}.mini-card small{font-size:11px;color:var(--muted)}.mini-card strong{display:block;font-size:25px;color:#173d28;margin:10px 0 3px}.mini-card .sub{font-size:10px;color:#6d8976}
 .panel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.panel-card{margin-bottom:14px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.panel-head h3{margin:0;font-size:15px}.panel-head button{padding:8px 11px;font-size:11px}
 .price-row{display:flex;justify-content:space-between;padding:10px 2px;border-bottom:1px solid #edf2ed;font-size:13px}.price-row b{color:var(--g);font-size:15px}
 .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:540px;font-size:11px}th{text-align:left;background:#f0f7f1;color:#42634c;font-size:10px;letter-spacing:.2px}td,th{padding:10px 9px;border-bottom:1px solid #edf1ed;vertical-align:middle}td{color:#52675a}.status{display:inline-block;padding:5px 8px;border-radius:20px;background:#e8f5eb;color:#22613a;font-size:10px;font-weight:800}
@@ -116,9 +116,9 @@ footer{margin-top:25px;background:#064b30;color:#e6f5e9;padding:24px;text-align:
 </section>
 
 <section id="features" class="feature-strip">
-  <div class="feature"><div class="feature-icon">🥛</div><div><b>Daily Milk Plans</b><small>Simple 15-day subscriptions</small></div></div>
+  <div class="feature"><div class="feature-icon">🥛</div><div><b>Daily Milk Plans</b><small>15-day paid trial + 30-day monthly plans</small></div></div>
   <div class="feature"><div class="feature-icon">🚚</div><div><b>Doorstep Delivery</b><small>Convenience at your doorstep</small></div></div>
-  <div class="feature"><div class="feature-icon">💚</div><div><b>Rewards & Referrals</b><small>Bill credits for eligible rewards</small></div></div>
+  <div class="feature"><div class="feature-icon">💚</div><div><b>2% Cashback + Referrals</b><small>Wallet rewards on paid subscriptions</small></div></div>
 </section>
 
 <!-- CUSTOMER APP -->
@@ -143,10 +143,10 @@ footer{margin-top:25px;background:#064b30;color:#e6f5e9;padding:24px;text-align:
       <div class="cards">
         <div class="mini-card"><div class="mini-top"><small>Today's Milk Prices</small><div class="mini-icon">🥛</div></div><div id="customerPrices"></div></div>
         <div class="mini-card"><div class="mini-top"><small>My Wallet</small><div class="mini-icon">💳</div></div><strong id="walletPreview">₹0</strong><div class="sub">Bill Credit Balance</div></div>
-        <div class="mini-card"><div class="mini-top"><small>My Referral Code</small><div class="mini-icon">🎁</div></div><strong id="referralPreview" style="font-size:17px">Loading...</strong><div class="sub">Invite friends & earn eligible rewards</div></div>
+        <div class="mini-card"><div class="mini-top"><small>My Referral Code</small><div class="mini-icon">🎁</div></div><strong id="referralPreview" style="font-size:17px">Loading...</strong><div class="sub">Invite friends & earn eligible rewards</div></div><div class="mini-card"><div class="mini-top"><small>My Cashback</small><div class="mini-icon">💚</div></div><strong id="cashbackPreview">₹0.00</strong><div class="sub">2% on eligible paid subscriptions</div></div>
       </div>
       <div class="panel-grid">
-        <div class="panel-card"><div class="panel-head"><h3>Book Your Milk Plan</h3><span class="status">15 Days</span></div>
+        <div class="panel-card"><div class="panel-head"><h3>Book Your Milk Plan</h3><span class="status" id="planBadge">15 Days Trial</span></div><p id="planEligibilityNote" class="muted">Start with a paid 15-day trial. After it is completed, you can manually choose a 30-day monthly plan.</p>
           <div class="field"><label>CHOOSE YOUR DAILY MILK</label>
             <div class="milk-size-grid" role="group" aria-label="Choose milk quantity">
               <button type="button" class="milk-size-option active" data-size="500" onclick="selectMilkSize(500,this)"><strong>500 ml</strong><small>₹30 / bottle</small></button>
@@ -157,8 +157,8 @@ footer{margin-top:25px;background:#064b30;color:#e6f5e9;padding:24px;text-align:
           </div>
           <div class="field"><label>BOTTLES PER DELIVERY</label><input id="bottleQty" type="number" min="1" value="1" oninput="updateBuySummary()"></div>
           <div class="field"><label>DELIVERY ADDRESS</label><input id="deliveryAddress" placeholder="House, street, landmark"></div>
-          <div class="field"><label>SUBSCRIPTION DURATION</label><select id="planDays"><option value="15">15 Days</option></select></div>
-          <div class="buy-summary"><span><small>Estimated 15-day total</small><br><b id="buyTotal">₹450</b></span><span class="status">15-Day Plan</span></div>
+          <div class="field"><label>SUBSCRIPTION DURATION</label><select id="planDays" onchange="updateBuySummary()"><option value="15">15 Days – Paid Trial</option></select></div>
+          <div class="buy-summary"><span><small id="buyTotalLabel">Estimated 15-day trial total</small><br><b id="buyTotal">₹450</b></span><span class="status" id="buyPlanTag">Paid Trial</span></div><div class="fetch-note">Earn 2% cashback after admin verifies your paid subscription. Cashback is added to your wallet for a future milk bill.</div>
           <div class="field"><label>USE WALLET CREDIT (OPTIONAL)</label><input id="walletUse" type="number" min="0" step="0.01" value="0" placeholder="Amount to use"><small id="walletAvailable" class="muted">Available wallet: ₹0.00</small></div>
           <button class="primary" style="width:100%" onclick="bookSubscription()">🛒 Continue to Payment →</button><div id="bookingMsg" class="message hidden"></div>
           <div id="paymentBox" class="panel-card hidden" style="margin-top:12px;background:#f7fbf7">
@@ -203,13 +203,13 @@ footer{margin-top:25px;background:#064b30;color:#e6f5e9;padding:24px;text-align:
       <div class="kpi"><small>Payment Records</small><strong id="statPayments">—</strong></div>
       <div class="kpi"><small>Delivery Records</small><strong id="statDeliveries">—</strong></div>
     </div>
-    <div class="panel-card" id="adminPricesCard"><div class="panel-head"><h3>Milk Price Management</h3><span class="status">Live price settings</span></div><div class="panel-grid"><div class="field"><label>500 ml Price (₹)</label><input id="price500" type="number" min="1"></div><div class="field"><label>1 Litre Price (₹)</label><input id="price1000" type="number" min="1"></div><div class="field"><label>2 Litre Price (₹)</label><input id="price2000" type="number" min="1"></div><div class="field"><label>UPI ID (e.g. name@upi)</label><input id="upiIdSetting" placeholder="yourname@upi"></div><div class="field"><label>UPI QR Image URL (optional)</label><input id="upiQrSetting" placeholder="https://.../upi-qr.png"></div></div><button class="primary" onclick="savePrices()">Save Prices & UPI Details</button><div id="priceMsg" class="message hidden"></div></div>
+    <div class="panel-card" id="adminPricesCard"><div class="panel-head"><h3>Milk Price Management</h3><span class="status">Live price settings</span></div><div class="panel-grid"><div class="field"><label>500 ml Price (₹)</label><input id="price500" type="number" min="1"></div><div class="field"><label>1 Litre Price (₹)</label><input id="price1000" type="number" min="1"></div><div class="field"><label>2 Litre Price (₹)</label><input id="price2000" type="number" min="1"></div><div class="field"><label>UPI ID (e.g. name@upi)</label><input id="upiIdSetting" placeholder="yourname@upi"></div><div class="field"><label>UPI QR Image URL (optional)</label><input id="upiQrSetting" placeholder="https://.../upi-qr.png"></div><div class="field"><label>Subscription Cashback (%)</label><input id="cashbackRateSetting" type="number" min="0" max="10" step="0.1" value="2"></div></div><button class="primary" onclick="savePrices()">Save Prices & UPI Details</button><div id="priceMsg" class="message hidden"></div></div>
     <div class="admin-columns">
       <div class="panel-card" id="adminCustomersCard"><div class="panel-head"><h3>All Customers & Locations</h3><span class="status">GPS opt-in only</span></div><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Area</th><th>Location</th></tr></thead><tbody id="adminCustomers"></tbody></table></div></div>
       <div class="panel-card"><div class="panel-head"><h3>Location Overview</h3></div><div class="admin-map">📍 Customer map links appear<br>when customers share their GPS location.</div><p class="muted">Use each customer's Google Maps link in the customer table.</p></div>
     </div>
     <div class="panel-card" id="adminRequestsCard"><div class="panel-head"><h3>Subscription Requests</h3></div><div class="table-wrap"><table><thead><tr><th>Customer ID</th><th>Size</th><th>Bottles</th><th>Address</th><th>Plan</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminRequests"></tbody></table></div></div>
-    <div class="panel-card" id="adminReferralsCard"><div class="panel-head"><h3>Referral Rewards</h3><span class="status">₹50 + ₹50</span></div><p class="muted">When a referred customer's first payment is verified as paid, click Verify & Credit. The system prevents duplicate rewards.</p><div class="table-wrap"><table><thead><tr><th>New Customer</th><th>Referred By</th><th>Reward Status</th><th>Action</th></tr></thead><tbody id="adminReferrals"><tr><td colspan="4">Loading...</td></tr></tbody></table></div><div id="adminReferralMsg" class="message hidden"></div></div>
+    <div class="panel-card" id="adminReferralsCard"><div class="panel-head"><h3>Referral Rewards</h3><span class="status">₹50 + ₹50</span></div><p class="muted">₹50 + ₹50 referral credits are processed automatically when the new customer's first paid subscription is verified. Duplicate rewards are blocked.</p><div class="table-wrap"><table><thead><tr><th>New Customer</th><th>Referred By</th><th>Reward Status</th><th>Action</th></tr></thead><tbody id="adminReferrals"><tr><td colspan="4">Loading...</td></tr></tbody></table></div><div id="adminReferralMsg" class="message hidden"></div></div>
     <div class="panel-card" id="adminPaymentsCard"><div class="panel-head"><h3>Payments</h3></div><p class="muted">Check the UPI reference in your bank/UPI app before clicking Verify. Verification approves the subscription and applies the wallet debit/referral reward.</p><div class="table-wrap"><table><thead><tr><th>Customer ID</th><th>Amount</th><th>Status</th><th>Reference</th><th>Action</th></tr></thead><tbody id="adminPayments"></tbody></table></div></div>
     <div class="panel-card" id="adminDeliveriesCard"><div class="panel-head"><h3>Delivery Records</h3></div><div class="table-wrap"><table><thead><tr><th>Customer ID</th><th>Date</th><th>Quantity</th><th>Status</th></tr></thead><tbody id="adminDeliveries"></tbody></table></div></div>
     <div class="panel-card"><div class="panel-head"><h3>Customer Requests</h3></div><div class="table-wrap"><table><thead><tr><th>Customer ID</th><th>Type</th><th>Reason</th><th>Status</th></tr></thead><tbody id="adminCustomerRequests"></tbody></table></div></div>
@@ -248,7 +248,11 @@ function selectMilkSize(size,button){
 function updateBuySummary(){
   const size=Number($("milkSize")?.value||500);
   const qty=Math.max(1,Number($("bottleQty")?.value||1));
-  $("buyTotal").textContent="₹"+(Number(milkPrices[size]||0)*qty*Number($("planDays")?.value||15)).toFixed(2);
+  const days=Number($("planDays")?.value||15);
+  $("buyTotal").textContent="₹"+(Number(milkPrices[size]||0)*qty*days).toFixed(2);
+  if($("buyTotalLabel"))$("buyTotalLabel").textContent=`Estimated ${days}-day ${days===15?"trial":"monthly"} total`;
+  if($("buyPlanTag"))$("buyPlanTag").textContent=days===15?"Paid Trial":"30-Day Monthly";
+  if($("planBadge"))$("planBadge").textContent=days===15?"15 Days Trial":"30 Days Monthly";
 }
 async function customerSignup(){
   const email=$("cSignupEmail").value.trim(),password=$("cSignupPassword").value;
@@ -300,7 +304,7 @@ async function loadCustomer(){
   currentProfile=p;$("customerName").textContent=p.full_name||"Customer";
   $("deliveryAddress").value=p.address||"";
   $("referralPreview").textContent=p.referral_code||"Not generated";
-  updateLocationDisplay(p);await loadPrices();
+  updateLocationDisplay(p);await loadPrices();await loadPlanEligibility();
   await Promise.allSettled([
     customerTable("mm_subscription_requests","myRequests","customer_id"),
     customerTable("payments","myPayments","customer_id"),
@@ -308,6 +312,18 @@ async function loadCustomer(){
     customerWallet(),
     loadCustomerReferrals()
   ]);
+}
+async function loadPlanEligibility(){
+  const {data,error}=await db.rpc("mm_customer_plan_status");
+  if(error){if($("planEligibilityNote"))$("planEligibilityNote").textContent="Paid 15-day trial is available first. Monthly plan eligibility will appear after setup.";return}
+  const canTrial=!!data?.can_book_trial,canMonthly=!!data?.can_book_monthly;
+  const select=$("planDays");select.innerHTML="";
+  if(canTrial)select.add(new Option("15 Days – Paid Trial","15"));
+  if(canMonthly)select.add(new Option("30 Days – Monthly Plan","30"));
+  if(!select.options.length){select.add(new Option("No plan available – contact support","0"));select.disabled=true}
+  else select.disabled=false;
+  if($("planEligibilityNote"))$("planEligibilityNote").textContent=canTrial?"Start with a paid 15-day trial. After payment is verified and the trial is completed, you can manually book a 30-day monthly plan.":canMonthly?"Your paid trial is complete. Choose a 30-day monthly plan whenever you are ready. Renewal is manual; no automatic payment or renewal.":"Your current subscription request is awaiting payment verification. You can book the next plan after it is approved.";
+  updateBuySummary();
 }
 function updateLocationDisplay(p){
   if(p.latitude!=null&&p.longitude!=null){
@@ -346,6 +362,8 @@ async function customerWallet(){
   const {data,error}=await db.from("wallet_transactions").select("*").eq("customer_id",currentUser.id).order("created_at",{ascending:false});
   if(error){walletBalance=0;$("walletPreview").textContent="—";$("walletAvailable").textContent="Wallet data: "+error.message;return}
   const rows=data||[];walletBalance=rows.reduce((sum,r)=>sum+Number(r.amount||0),0);
+  const cashbackTotal=rows.filter(r=>r.transaction_type==="subscription_cashback").reduce((sum,r)=>sum+Number(r.amount||0),0);
+  if($("cashbackPreview"))$("cashbackPreview").textContent="₹"+cashbackTotal.toFixed(2);
   $("walletPreview").textContent="₹"+walletBalance.toFixed(2);
   if($("walletAvailable"))$("walletAvailable").textContent="Available wallet: ₹"+walletBalance.toFixed(2);
   if($("walletUse"))$("walletUse").max=walletBalance.toFixed(2);
@@ -396,14 +414,16 @@ async function bookSubscription(){
   if(!Number.isInteger(qty)||qty<1||!address)return msg("bookingMsg","Enter a valid bottle quantity and delivery address.",true);
   if(!Number.isFinite(walletUse)||walletUse<0||walletUse>walletBalance)return msg("bookingMsg","Enter a valid wallet amount within your available balance.",true);
   msg("bookingMsg","Creating subscription and payment record...");
+  const planDays=Number($("planDays").value);
+  if(![15,30].includes(planDays))return msg("bookingMsg","Please select an available subscription plan.",true);
   const {data,error}=await db.rpc("mm_create_subscription_payment",{
     p_milk_size:String($("milkSize").value),p_bottle_quantity:qty,
-    p_delivery_address:address,p_plan_days:Number($("planDays").value),p_wallet_amount:walletUse
+    p_delivery_address:address,p_plan_days:planDays,p_wallet_amount:walletUse
   });
   if(error)return msg("bookingMsg","Could not create subscription: "+error.message,true);
   activePaymentId=data.payment_id;
   const payable=Number(data.payable_amount||0);
-  $("paymentAmountText").textContent=`15-day subscription total ₹${Number(data.gross_amount).toFixed(2)} · Wallet used ₹${Number(data.wallet_amount).toFixed(2)} · Amount to pay ₹${payable.toFixed(2)}`;
+  $("paymentAmountText").textContent=`${planDays}-day ${planDays===15?"paid trial":"monthly plan"} total ₹${Number(data.gross_amount).toFixed(2)} · Wallet used ₹${Number(data.wallet_amount).toFixed(2)} · Amount to pay ₹${payable.toFixed(2)}. Estimated cashback after verification: ₹${Number(data.cashback_estimate||0).toFixed(2)}.`;
   $("upiDetails").innerHTML=payable>0?(upiSettings.upi_id?`Pay ₹${payable.toFixed(2)} to UPI ID: <b>${esc(upiSettings.upi_id)}</b>`:"UPI details are not configured yet. Please contact MILK MOOD admin."):`Your wallet covers the full amount. Submit below for admin verification.`;
   if(upiSettings.upi_qr_url&&payable>0){$("upiQrImage").src=upiSettings.upi_qr_url;show("upiQrImage")}else{hide("upiQrImage")}
   if(payable===0){$("upiReference").value="WALLET_ONLY";$("upiReference").placeholder="No UPI payment needed"}
@@ -421,7 +441,7 @@ async function submitUpiReference(){
 }
 
 async function loadPrices(){
-  const defaults={price_500:"30",price_1000:"55",price_2000:"105"};
+  const defaults={price_500:"30",price_1000:"55",price_2000:"105",cashback_rate:"2"};
   const {data,error}=await db.from("mm_app_settings").select("*");
   if(error){
     $("customerPrices").innerHTML=`<div class="fetch-note">Price settings could not load: ${esc(error.message)}. Showing default prices for now.</div><div class="price-row"><span>500 ml</span><b>₹30</b></div><div class="price-row"><span>1 Litre</span><b>₹55</b></div><div class="price-row"><span>2 Litre</span><b>₹105</b></div>`;
@@ -429,6 +449,7 @@ async function loadPrices(){
   }
   const s={...defaults};(data||[]).forEach(r=>s[r.key]=r.value);
   upiSettings={upi_id:s.upi_id||"",upi_qr_url:s.upi_qr_url||""};
+  if($("cashbackRateSetting"))$("cashbackRateSetting").value=s.cashback_rate||"2";
   if($("upiIdSetting"))$("upiIdSetting").value=upiSettings.upi_id;
   if($("upiQrSetting"))$("upiQrSetting").value=upiSettings.upi_qr_url;
   milkPrices={500:Number(s.price_500)||30,1000:Number(s.price_1000)||55,2000:Number(s.price_2000)||105};
@@ -440,8 +461,9 @@ async function loadPrices(){
   if($("price2000"))$("price2000").value=s.price_2000;
 }
 async function savePrices(){
-  const items=[["price_500",$("price500").value],["price_1000",$("price1000").value],["price_2000",$("price2000").value], ["upi_id",$("upiIdSetting").value.trim()], ["upi_qr_url",$("upiQrSetting").value.trim()]];
+  const items=[["price_500",$("price500").value],["price_1000",$("price1000").value],["price_2000",$("price2000").value], ["upi_id",$("upiIdSetting").value.trim()], ["upi_qr_url",$("upiQrSetting").value.trim()], ["cashback_rate",$("cashbackRateSetting").value]];
   if(items.slice(0,3).some(x=>!Number(x[1])||Number(x[1])<1))return msg("priceMsg","Enter valid prices.",true);
+  if(!Number.isFinite(Number(items[5][1]))||Number(items[5][1])<0||Number(items[5][1])>10)return msg("priceMsg","Cashback rate must be between 0 and 10%.",true);
   for(const [key,value] of items){
     const {error}=await db.from("mm_app_settings").upsert({key,value,updated_at:new Date().toISOString()},{onConflict:"key"});
     if(error)return msg("priceMsg","Price update failed: "+error.message,true);
@@ -465,12 +487,12 @@ async function loadAdmin(){
     const map=r.latitude!=null&&r.longitude!=null?`<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${encodeURIComponent(r.latitude+","+r.longitude)}">View Map ↗</a>`:"Not shared";
     return `<tr><td>${esc(r.full_name)}</td><td>${esc(r.phone)}</td><td>${esc(r.area)}</td><td>${map}</td></tr>`;
   }).join("");
-  $("adminRequests").innerHTML=results[1].error?"<tr><td>"+esc(results[1].error.message)+"</td></tr>":requests.map(r=>`<tr><td>${esc(r.customer_id)}</td><td>${esc(r.milk_size)}</td><td>${esc(r.bottle_quantity)}</td><td>${esc(r.delivery_address)}</td><td>${esc(r.plan_days)} days</td><td>${esc(r.status)}</td><td><select onchange="updateRequest(${Number(r.id)},this.value)"><option ${r.status==="Pending"?"selected":""}>Pending</option><option ${r.status==="Approved"?"selected":""}>Approved</option><option ${r.status==="Rejected"?"selected":""}>Rejected</option></select></td></tr>`).join("");
+  $("adminRequests").innerHTML=results[1].error?"<tr><td>"+esc(results[1].error.message)+"</td></tr>":requests.map(r=>`<tr><td>${esc(r.customer_id)}</td><td>${esc(r.milk_size)}</td><td>${esc(r.bottle_quantity)}</td><td>${esc(r.delivery_address)}</td><td>${esc(r.plan_days)} days</td><td>${esc(r.status)}</td><td>Approval only after verified payment</td></tr>`).join("");
   $("adminPayments").innerHTML=results[2].error?"<tr><td>"+esc(results[2].error.message)+"</td></tr>":payments.map(r=>`<tr><td>${esc(r.customer_id)}</td><td>₹${esc(r.amount)} <small>(wallet ₹${esc(r.wallet_amount||0)})</small></td><td>${esc(r.status)}</td><td>${esc(r.payment_reference||"—")}</td><td>${["submitted"].includes(String(r.status||"").toLowerCase())?`<button class="soft" onclick="adminVerifyPayment('${r.id}')">Verify & Approve</button>`:"—"}</td></tr>`).join("");
   $("adminDeliveries").innerHTML=results[3].error?"<tr><td>"+esc(results[3].error.message)+"</td></tr>":deliveries.map(r=>`<tr><td>${esc(r.customer_id)}</td><td>${esc(r.delivery_date)}</td><td>${esc(r.quantity_ml)} ml</td><td>${esc(r.status)}</td></tr>`).join("");
   const rewardMap=new Map(rewardRows.map(r=>[r.referred_customer_id,r.status]));
   const referred=customers.filter(c=>c.role==="customer"&&c.referred_by);
-  $("adminReferrals").innerHTML=results[0].error?`<tr><td colspan="4">${esc(results[0].error.message)}</td></tr>`:referred.length?referred.map(c=>{const status=rewardMap.get(c.id);return `<tr><td>${esc(c.full_name||c.id)}</td><td>${esc(customers.find(x=>x.id===c.referred_by)?.full_name||c.referred_by)}</td><td>${status==="credited"?'<span class="status">Credited</span>':status==="pending"?'<span class="status">Pending payment</span>':'<span class="status">Awaiting first payment</span>'}</td><td>${status==="credited"?'—':`<button class="soft" onclick="adminCreditReferral('${c.id}')">Verify & Credit ₹50 + ₹50</button>`}</td></tr>`}).join(""):`<tr><td colspan="4">No referred customers yet.</td></tr>`;
+  $("adminReferrals").innerHTML=results[0].error?`<tr><td colspan="4">${esc(results[0].error.message)}</td></tr>`:referred.length?referred.map(c=>{const status=rewardMap.get(c.id);return `<tr><td>${esc(c.full_name||c.id)}</td><td>${esc(customers.find(x=>x.id===c.referred_by)?.full_name||c.referred_by)}</td><td>${status==="credited"?'<span class="status">Credited</span>':status==="pending"?'<span class="status">Pending payment</span>':'<span class="status">Awaiting first payment</span>'}</td><td>${status==="credited"?'—':'Automatic after first verified paid subscription'}</td></tr>`}).join(""):`<tr><td colspan="4">No referred customers yet.</td></tr>`;
   $("adminCustomerRequests").innerHTML=results[4].error?"<tr><td>"+esc(results[4].error.message)+"</td></tr>":customerRequests.map(r=>`<tr><td>${esc(r.customer_id)}</td><td>${esc(r.request_type)}</td><td>${esc(r.reason)}</td><td>${esc(r.status)}</td></tr>`).join("");
 }
 async function updateRequest(id,status){
