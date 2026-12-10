@@ -158,8 +158,15 @@ footer{margin-top:25px;background:#064b30;color:#e6f5e9;padding:24px;text-align:
           <div class="field"><label>BOTTLES PER DELIVERY</label><input id="bottleQty" type="number" min="1" value="1" oninput="updateBuySummary()"></div>
           <div class="field"><label>DELIVERY ADDRESS</label><input id="deliveryAddress" placeholder="House, street, landmark"></div>
           <div class="field"><label>SUBSCRIPTION DURATION</label><select id="planDays"><option value="15">15 Days</option></select></div>
-          <div class="buy-summary"><span><small>Estimated per delivery</small><br><b id="buyTotal">₹30</b></span><span class="status">15-Day Plan</span></div>
-          <button class="primary" style="width:100%" onclick="bookSubscription()">🛒 Buy Subscription →</button><div id="bookingMsg" class="message hidden"></div>
+          <div class="buy-summary"><span><small>Estimated 15-day total</small><br><b id="buyTotal">₹450</b></span><span class="status">15-Day Plan</span></div>
+          <div class="field"><label>USE WALLET CREDIT (OPTIONAL)</label><input id="walletUse" type="number" min="0" step="0.01" value="0" placeholder="Amount to use"><small id="walletAvailable" class="muted">Available wallet: ₹0.00</small></div>
+          <button class="primary" style="width:100%" onclick="bookSubscription()">🛒 Continue to Payment →</button><div id="bookingMsg" class="message hidden"></div>
+          <div id="paymentBox" class="panel-card hidden" style="margin-top:12px;background:#f7fbf7">
+            <h3>Complete Subscription Payment</h3><p id="paymentAmountText" class="muted"></p>
+            <div id="upiDetails" class="muted"></div><img id="upiQrImage" class="hidden" alt="MILK MOOD UPI QR" style="width:190px;max-width:100%;margin:12px auto;border-radius:12px;border:1px solid #dce7de">
+            <div class="field"><label>UPI UTR / TRANSACTION REFERENCE</label><input id="upiReference" placeholder="Enter UPI reference after payment"></div>
+            <button class="primary" style="width:100%" onclick="submitUpiReference()">Submit Payment Reference</button><div id="paymentMsg" class="message hidden"></div>
+          </div>
         </div>
         <div class="location-card"><h3>Share My Location</h3><p>Help us find your delivery destination. Your location is only accessed after you give browser permission.</p><button onclick="saveMyLocation()" id="locationBtn">📍 Share Location</button><div class="map-preview">📍 Your saved delivery location</div><div id="locationMsg" class="message hidden"></div><div id="locationStatus" style="font-size:11px;margin-top:8px;color:#e0f4e4">Location not shared yet.</div><a id="myMapLink" class="hidden" target="_blank" rel="noopener">Open my location in Maps ↗</a></div>
       </div>
@@ -196,14 +203,14 @@ footer{margin-top:25px;background:#064b30;color:#e6f5e9;padding:24px;text-align:
       <div class="kpi"><small>Payment Records</small><strong id="statPayments">—</strong></div>
       <div class="kpi"><small>Delivery Records</small><strong id="statDeliveries">—</strong></div>
     </div>
-    <div class="panel-card" id="adminPricesCard"><div class="panel-head"><h3>Milk Price Management</h3><span class="status">Live price settings</span></div><div class="panel-grid"><div class="field"><label>500 ml Price (₹)</label><input id="price500" type="number" min="1"></div><div class="field"><label>1 Litre Price (₹)</label><input id="price1000" type="number" min="1"></div><div class="field"><label>2 Litre Price (₹)</label><input id="price2000" type="number" min="1"></div></div><button class="primary" onclick="savePrices()">Save Prices</button><div id="priceMsg" class="message hidden"></div></div>
+    <div class="panel-card" id="adminPricesCard"><div class="panel-head"><h3>Milk Price Management</h3><span class="status">Live price settings</span></div><div class="panel-grid"><div class="field"><label>500 ml Price (₹)</label><input id="price500" type="number" min="1"></div><div class="field"><label>1 Litre Price (₹)</label><input id="price1000" type="number" min="1"></div><div class="field"><label>2 Litre Price (₹)</label><input id="price2000" type="number" min="1"></div><div class="field"><label>UPI ID (e.g. name@upi)</label><input id="upiIdSetting" placeholder="yourname@upi"></div><div class="field"><label>UPI QR Image URL (optional)</label><input id="upiQrSetting" placeholder="https://.../upi-qr.png"></div></div><button class="primary" onclick="savePrices()">Save Prices & UPI Details</button><div id="priceMsg" class="message hidden"></div></div>
     <div class="admin-columns">
       <div class="panel-card" id="adminCustomersCard"><div class="panel-head"><h3>All Customers & Locations</h3><span class="status">GPS opt-in only</span></div><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Area</th><th>Location</th></tr></thead><tbody id="adminCustomers"></tbody></table></div></div>
       <div class="panel-card"><div class="panel-head"><h3>Location Overview</h3></div><div class="admin-map">📍 Customer map links appear<br>when customers share their GPS location.</div><p class="muted">Use each customer's Google Maps link in the customer table.</p></div>
     </div>
     <div class="panel-card" id="adminRequestsCard"><div class="panel-head"><h3>Subscription Requests</h3></div><div class="table-wrap"><table><thead><tr><th>Customer ID</th><th>Size</th><th>Bottles</th><th>Address</th><th>Plan</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminRequests"></tbody></table></div></div>
     <div class="panel-card" id="adminReferralsCard"><div class="panel-head"><h3>Referral Rewards</h3><span class="status">₹50 + ₹50</span></div><p class="muted">When a referred customer's first payment is verified as paid, click Verify & Credit. The system prevents duplicate rewards.</p><div class="table-wrap"><table><thead><tr><th>New Customer</th><th>Referred By</th><th>Reward Status</th><th>Action</th></tr></thead><tbody id="adminReferrals"><tr><td colspan="4">Loading...</td></tr></tbody></table></div><div id="adminReferralMsg" class="message hidden"></div></div>
-    <div class="panel-card" id="adminPaymentsCard"><div class="panel-head"><h3>Payments</h3></div><div class="table-wrap"><table><thead><tr><th>Customer ID</th><th>Amount</th><th>Status</th><th>Reference</th></tr></thead><tbody id="adminPayments"></tbody></table></div></div>
+    <div class="panel-card" id="adminPaymentsCard"><div class="panel-head"><h3>Payments</h3></div><p class="muted">Check the UPI reference in your bank/UPI app before clicking Verify. Verification approves the subscription and applies the wallet debit/referral reward.</p><div class="table-wrap"><table><thead><tr><th>Customer ID</th><th>Amount</th><th>Status</th><th>Reference</th><th>Action</th></tr></thead><tbody id="adminPayments"></tbody></table></div></div>
     <div class="panel-card" id="adminDeliveriesCard"><div class="panel-head"><h3>Delivery Records</h3></div><div class="table-wrap"><table><thead><tr><th>Customer ID</th><th>Date</th><th>Quantity</th><th>Status</th></tr></thead><tbody id="adminDeliveries"></tbody></table></div></div>
     <div class="panel-card"><div class="panel-head"><h3>Customer Requests</h3></div><div class="table-wrap"><table><thead><tr><th>Customer ID</th><th>Type</th><th>Reason</th><th>Status</th></tr></thead><tbody id="adminCustomerRequests"></tbody></table></div></div>
   </div>
@@ -219,6 +226,7 @@ const SUPABASE_KEY="sb_publishable_5EsjBYJ9P071LnKH3KbKZw_rkMgOt0Y";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null,currentProfile=null;
 let milkPrices={500:30,1000:55,2000:105};
+let walletBalance=0,activePaymentId=null,upiSettings={upi_id:"",upi_qr_url:""};
 const $=id=>document.getElementById(id);
 const show=id=>$(id)?.classList.remove("hidden");
 const hide=id=>$(id)?.classList.add("hidden");
@@ -240,7 +248,7 @@ function selectMilkSize(size,button){
 function updateBuySummary(){
   const size=Number($("milkSize")?.value||500);
   const qty=Math.max(1,Number($("bottleQty")?.value||1));
-  $("buyTotal").textContent="₹"+(Number(milkPrices[size]||0)*qty).toFixed(0);
+  $("buyTotal").textContent="₹"+(Number(milkPrices[size]||0)*qty*Number($("planDays")?.value||15)).toFixed(2);
 }
 async function customerSignup(){
   const email=$("cSignupEmail").value.trim(),password=$("cSignupPassword").value;
@@ -335,11 +343,20 @@ async function customerTable(table,id,col){
   $(id).innerHTML="<div class='table-wrap'><table><tbody>"+rows+"</tbody></table></div>";
 }
 async function customerWallet(){
-  const {data,error}=await db.from("wallet_transactions").select("*").eq("customer_id",currentUser.id);
-  if(error){$("walletPreview").textContent="—";$("walletPreview").insertAdjacentHTML("afterend",`<div class="fetch-note">Wallet data: ${esc(error.message)}</div>`);return}
-  const total=(data||[]).reduce((s,r)=>s+Number(r.amount||0),0);
-  $("walletPreview").textContent="₹"+total.toFixed(2);
+  const {data,error}=await db.from("wallet_transactions").select("*").eq("customer_id",currentUser.id).order("created_at",{ascending:false});
+  if(error){walletBalance=0;$("walletPreview").textContent="—";$("walletAvailable").textContent="Wallet data: "+error.message;return}
+  const rows=data||[];walletBalance=rows.reduce((sum,r)=>sum+Number(r.amount||0),0);
+  $("walletPreview").textContent="₹"+walletBalance.toFixed(2);
+  if($("walletAvailable"))$("walletAvailable").textContent="Available wallet: ₹"+walletBalance.toFixed(2);
+  if($("walletUse"))$("walletUse").max=walletBalance.toFixed(2);
+  window.mmWalletRows=rows;
 }
+function renderWalletHistory(){
+  const rows=window.mmWalletRows||[];
+  const history=rows.length?`<div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(new Date(r.created_at).toLocaleDateString())}</td><td>${esc(r.transaction_type)}</td><td>${esc(r.description||"—")}</td><td>${Number(r.amount)>=0?"+":""}₹${Number(r.amount||0).toFixed(2)}</td></tr>`).join("")}</tbody></table></div>`:"No wallet transactions yet.";
+  $("customerDetailContent").innerHTML=`<h2>₹${walletBalance.toFixed(2)}</h2><p class="muted">Bill credit balance. Not available for cash withdrawal.</p><h3>Wallet Transaction History</h3>${history}`;
+}
+
 async function loadCustomerReferrals(){
   const code=currentProfile?.referral_code||"";
   const {data,error}=await db.from("mm_referral_rewards").select("id,status,referred_customer_id,referrer_reward,referred_reward,created_at").eq("referrer_id",currentUser.id).order("created_at",{ascending:false});
@@ -367,17 +384,42 @@ async function adminCreditReferral(customerId){
   msg("adminReferralMsg",data?.message||"Referral reward processed successfully.");
   await loadAdmin();
 }
+async function adminVerifyPayment(paymentId){
+  if(!confirm("Verify that this UPI payment is visible in your bank/UPI account and approve the subscription?"))return;
+  const {data,error}=await db.rpc("mm_admin_verify_payment",{p_payment_id:paymentId});
+  if(error){alert("Verification failed: "+error.message);return}
+  alert(data?.message||"Payment verified.");await loadAdmin();
+}
 async function bookSubscription(){
   const qty=Number($("bottleQty").value),address=$("deliveryAddress").value.trim();
+  const walletUse=Number($("walletUse")?.value||0);
   if(!Number.isInteger(qty)||qty<1||!address)return msg("bookingMsg","Enter a valid bottle quantity and delivery address.",true);
-  const {error}=await db.from("mm_subscription_requests").insert({
-    customer_id:currentUser.id,milk_size:$("milkSize").value,bottle_quantity:qty,
-    delivery_address:address,plan_days:Number($("planDays").value),status:"Pending"
+  if(!Number.isFinite(walletUse)||walletUse<0||walletUse>walletBalance)return msg("bookingMsg","Enter a valid wallet amount within your available balance.",true);
+  msg("bookingMsg","Creating subscription and payment record...");
+  const {data,error}=await db.rpc("mm_create_subscription_payment",{
+    p_milk_size:String($("milkSize").value),p_bottle_quantity:qty,
+    p_delivery_address:address,p_plan_days:Number($("planDays").value),p_wallet_amount:walletUse
   });
-  if(error)return msg("bookingMsg","Request failed: "+error.message,true);
-  msg("bookingMsg","Subscription request submitted successfully.");
-  await customerTable("mm_subscription_requests","myRequests","customer_id");
+  if(error)return msg("bookingMsg","Could not create subscription: "+error.message,true);
+  activePaymentId=data.payment_id;
+  const payable=Number(data.payable_amount||0);
+  $("paymentAmountText").textContent=`15-day subscription total ₹${Number(data.gross_amount).toFixed(2)} · Wallet used ₹${Number(data.wallet_amount).toFixed(2)} · Amount to pay ₹${payable.toFixed(2)}`;
+  $("upiDetails").innerHTML=payable>0?(upiSettings.upi_id?`Pay ₹${payable.toFixed(2)} to UPI ID: <b>${esc(upiSettings.upi_id)}</b>`:"UPI details are not configured yet. Please contact MILK MOOD admin."):`Your wallet covers the full amount. Submit below for admin verification.`;
+  if(upiSettings.upi_qr_url&&payable>0){$("upiQrImage").src=upiSettings.upi_qr_url;show("upiQrImage")}else{hide("upiQrImage")}
+  if(payable===0){$("upiReference").value="WALLET_ONLY";$("upiReference").placeholder="No UPI payment needed"}
+  else{$("upiReference").value="";$("upiReference").placeholder="Enter UPI reference after payment"}
+  show("paymentBox");msg("bookingMsg","Subscription request created. Complete the payment step below.");
+  await Promise.allSettled([customerTable("mm_subscription_requests","myRequests","customer_id"),customerTable("payments","myPayments","customer_id"),customerWallet()]);
 }
+async function submitUpiReference(){
+  if(!activePaymentId)return msg("paymentMsg","No pending payment found. Please create a subscription first.",true);
+  const ref=$("upiReference").value.trim();
+  const {data,error}=await db.rpc("mm_submit_upi_reference",{p_payment_id:activePaymentId,p_reference:ref});
+  if(error)return msg("paymentMsg",error.message,true);
+  msg("paymentMsg",data?.message||"Reference submitted. Waiting for admin verification.");
+  await customerTable("payments","myPayments","customer_id");
+}
+
 async function loadPrices(){
   const defaults={price_500:"30",price_1000:"55",price_2000:"105"};
   const {data,error}=await db.from("mm_app_settings").select("*");
@@ -386,6 +428,9 @@ async function loadPrices(){
     milkPrices={500:30,1000:55,2000:105};updateBuySummary();return
   }
   const s={...defaults};(data||[]).forEach(r=>s[r.key]=r.value);
+  upiSettings={upi_id:s.upi_id||"",upi_qr_url:s.upi_qr_url||""};
+  if($("upiIdSetting"))$("upiIdSetting").value=upiSettings.upi_id;
+  if($("upiQrSetting"))$("upiQrSetting").value=upiSettings.upi_qr_url;
   milkPrices={500:Number(s.price_500)||30,1000:Number(s.price_1000)||55,2000:Number(s.price_2000)||105};
   document.querySelectorAll(".milk-size-option").forEach(b=>{const z=Number(b.dataset.size);b.querySelector("small").textContent="₹"+milkPrices[z]+" / bottle"});
   updateBuySummary();
@@ -395,8 +440,8 @@ async function loadPrices(){
   if($("price2000"))$("price2000").value=s.price_2000;
 }
 async function savePrices(){
-  const items=[["price_500",$("price500").value],["price_1000",$("price1000").value],["price_2000",$("price2000").value]];
-  if(items.some(x=>!Number(x[1])||Number(x[1])<1))return msg("priceMsg","Enter valid prices.",true);
+  const items=[["price_500",$("price500").value],["price_1000",$("price1000").value],["price_2000",$("price2000").value], ["upi_id",$("upiIdSetting").value.trim()], ["upi_qr_url",$("upiQrSetting").value.trim()]];
+  if(items.slice(0,3).some(x=>!Number(x[1])||Number(x[1])<1))return msg("priceMsg","Enter valid prices.",true);
   for(const [key,value] of items){
     const {error}=await db.from("mm_app_settings").upsert({key,value,updated_at:new Date().toISOString()},{onConflict:"key"});
     if(error)return msg("priceMsg","Price update failed: "+error.message,true);
@@ -421,7 +466,7 @@ async function loadAdmin(){
     return `<tr><td>${esc(r.full_name)}</td><td>${esc(r.phone)}</td><td>${esc(r.area)}</td><td>${map}</td></tr>`;
   }).join("");
   $("adminRequests").innerHTML=results[1].error?"<tr><td>"+esc(results[1].error.message)+"</td></tr>":requests.map(r=>`<tr><td>${esc(r.customer_id)}</td><td>${esc(r.milk_size)}</td><td>${esc(r.bottle_quantity)}</td><td>${esc(r.delivery_address)}</td><td>${esc(r.plan_days)} days</td><td>${esc(r.status)}</td><td><select onchange="updateRequest(${Number(r.id)},this.value)"><option ${r.status==="Pending"?"selected":""}>Pending</option><option ${r.status==="Approved"?"selected":""}>Approved</option><option ${r.status==="Rejected"?"selected":""}>Rejected</option></select></td></tr>`).join("");
-  $("adminPayments").innerHTML=results[2].error?"<tr><td>"+esc(results[2].error.message)+"</td></tr>":payments.map(r=>`<tr><td>${esc(r.customer_id)}</td><td>₹${esc(r.amount)}</td><td>${esc(r.status)}</td><td>${esc(r.payment_reference)}</td></tr>`).join("");
+  $("adminPayments").innerHTML=results[2].error?"<tr><td>"+esc(results[2].error.message)+"</td></tr>":payments.map(r=>`<tr><td>${esc(r.customer_id)}</td><td>₹${esc(r.amount)} <small>(wallet ₹${esc(r.wallet_amount||0)})</small></td><td>${esc(r.status)}</td><td>${esc(r.payment_reference||"—")}</td><td>${["submitted"].includes(String(r.status||"").toLowerCase())?`<button class="soft" onclick="adminVerifyPayment('${r.id}')">Verify & Approve</button>`:"—"}</td></tr>`).join("");
   $("adminDeliveries").innerHTML=results[3].error?"<tr><td>"+esc(results[3].error.message)+"</td></tr>":deliveries.map(r=>`<tr><td>${esc(r.customer_id)}</td><td>${esc(r.delivery_date)}</td><td>${esc(r.quantity_ml)} ml</td><td>${esc(r.status)}</td></tr>`).join("");
   const rewardMap=new Map(rewardRows.map(r=>[r.referred_customer_id,r.status]));
   const referred=customers.filter(c=>c.role==="customer"&&c.referred_by);
@@ -450,6 +495,7 @@ function showCustomerSection(section,button){
     account:`<p><b>Name:</b> ${esc(currentProfile?.full_name)}</p><p><b>Email:</b> ${esc(currentProfile?.email)}</p><p><b>Phone:</b> ${esc(currentProfile?.phone)}</p><p><b>Address:</b> ${esc(currentProfile?.address)}</p><p><b>Area:</b> ${esc(currentProfile?.area)}</p>`
   };
   $("customerDetailContent").innerHTML=content[section]||"";
+  if(section==="wallet")renderWalletHistory();
   if(section==="referral")loadCustomerReferrals();
 }
 async function logout(){
