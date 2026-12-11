@@ -251,12 +251,26 @@ body{background:radial-gradient(ellipse at 90% 0%,#e5f4e9 0,transparent 34%),#f4
       <div class="panel-card" id="adminCustomersCard"><div class="panel-head"><h3>All Customers & Locations</h3><span class="status">GPS opt-in only</span></div><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Area</th><th>Location</th></tr></thead><tbody id="adminCustomers"></tbody></table></div></div>
       <div class="panel-card"><div class="panel-head"><h3>Location Overview</h3></div><div class="admin-map">📍 Customer map links appear<br>when customers share their GPS location.</div><p class="muted">Use each customer's Google Maps link in the customer table.</p></div>
     </div>
-    <div class="panel-card" id="adminRequestsCard"><div class="panel-head"><h3>Subscription Requests</h3></div><div class="table-wrap"><table><thead><tr><th>Customer ID</th><th>Size</th><th>Bottles</th><th>Address</th><th>Plan</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminRequests"></tbody></table></div></div>
+    <div class="panel-card" id="adminRequestsCard"><div class="panel-head"><h3>Subscription Requests</h3></div><div class="table-wrap"><table><thead><tr><th>Customer ID</th><th>Size</th><th>Address</th><th>Plan</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminRequests"></tbody></table></div></div>
     <div class="panel-card" id="adminReferralsCard"><div class="panel-head"><h3>Referral Rewards</h3><span class="status">₹50 + ₹50</span></div><p class="muted">₹50 + ₹50 referral credits are processed automatically when the new customer's first paid subscription is verified. Duplicate rewards are blocked.</p><div class="table-wrap"><table><thead><tr><th>New Customer</th><th>Referred By</th><th>Reward Status</th><th>Action</th></tr></thead><tbody id="adminReferrals"><tr><td colspan="4">Loading...</td></tr></tbody></table></div><div id="adminReferralMsg" class="message hidden"></div></div>
     <div class="panel-card" id="adminPaymentsCard"><div class="panel-head"><h3>Payments</h3></div><p class="muted">Check the UPI reference in your bank/UPI app before clicking Verify. Verification approves the subscription and applies the wallet debit/referral reward.</p><div class="table-wrap"><table><thead><tr><th>Customer ID</th><th>Amount</th><th>Status</th><th>Reference</th><th>Action</th></tr></thead><tbody id="adminPayments"></tbody></table></div></div>
     <div class="panel-card" id="adminDeliveriesCard"><div class="panel-head"><h3>Delivery Records</h3></div><div class="table-wrap"><table><thead><tr><th>Customer ID</th><th>Date</th><th>Quantity</th><th>Status</th></tr></thead><tbody id="adminDeliveries"></tbody></table></div></div>
     <div class="panel-card" id="adminDeliveryOpsCard">
       <div class="panel-head"><h3>🛵 Delivery Team – Live Operations</h3><span class="status">GPS permission required</span></div>
+      <div class="panel-card" style="background:#f6fbf7;border:1px solid #dceee1;box-shadow:none;margin:12px 0">
+        <div class="panel-head"><h3>＋ Add Delivery Boy Account</h3><span class="status">Admin only</span></div>
+        <div class="panel-grid">
+          <div class="field"><label>Full Name</label><input id="newBoyName" autocomplete="name" placeholder="Delivery Boy name"></div>
+          <div class="field"><label>Mobile Number</label><input id="newBoyPhone" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number"></div>
+          <div class="field"><label>Email ID (Login)</label><input id="newBoyEmail" type="email" autocomplete="off" placeholder="boy@example.com"></div>
+          <div class="field"><label>Temporary Password</label><input id="newBoyPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Minimum 8 characters"></div>
+          <div class="field"><label>Assigned Home Area</label><input id="newBoyArea" placeholder="e.g. Kothrud"></div>
+        </div>
+        <button class="primary" onclick="adminCreateDeliveryBoy()">Create Delivery Boy Login</button>
+        <div id="createBoyMsg" class="message hidden"></div>
+        <p class="muted">Share the login details privately with that employee. Never reuse one login for multiple boys.</p>
+      </div>
+      <h4>Delivery Team Accounts</h4><div class="table-wrap"><table><thead><tr><th>Name</th><th>Login Email</th><th>Phone</th><th>Area</th></tr></thead><tbody id="adminDeliveryBoys"><tr><td colspan="4">Loading...</td></tr></tbody></table></div>
       <div class="delivery-grid">
         <div class="delivery-stat"><b id="deliveryBoyTotal">0</b><small>Total delivery boys</small></div>
         <div class="delivery-stat"><b id="deliveryBoyOnline">0</b><small>On duty / location active</small></div>
@@ -293,7 +307,9 @@ body{background:radial-gradient(ellipse at 90% 0%,#e5f4e9 0,transparent 34%),#f4
       <div class="delivery-stat"><b id="boyAssignedCount">0</b><small>Assigned today</small></div>
       <div class="delivery-stat"><b id="boyCompletedCount">0</b><small>Completed</small></div>
       <div class="delivery-stat"><b id="boyPendingCount">0</b><small>Pending</small></div>
+      <div class="delivery-stat"><b id="boyMilkTotal">0 L</b><small>Total milk today</small></div>
     </div>
+    <div class="panel-card"><div class="panel-head"><h3>My Delivery Area</h3><span class="status" id="boyAreaLabel">Assigned area</span></div><p class="muted" id="boyAreaSummary">Only your assigned customers and tasks are shown here.</p></div>
     <div class="panel-card"><div class="panel-head"><h3>Today's assigned deliveries</h3><button class="soft" onclick="loadBoyDeliveries()">↻ Refresh</button></div><div id="boyDeliveryList">Loading...</div></div>
   </div>
 </section>
@@ -667,12 +683,13 @@ async function loadDeliveryOps(){
   if(!currentUser||currentProfile?.role!=="admin")return;
   const date=$("assignDate");if(date&&!date.value)date.value=todayISO();
   const [boysRes,customersRes,assignRes,locRes]=await Promise.all([
-    db.from("profiles").select("id,full_name,phone,area").eq("role","delivery_boy").order("full_name"),
+    db.from("profiles").select("id,full_name,phone,area,email").eq("role","delivery_boy").order("full_name"),
     db.from("profiles").select("id,full_name,phone,area,address,latitude,longitude").eq("role","customer").order("full_name"),
     db.from("mm_delivery_assignments").select("id,customer_id,assigned_to,delivery_date,quantity_ml,status,delivery_address").eq("delivery_date",date?.value||todayISO()).order("created_at"),
     db.from("mm_delivery_locations").select("delivery_boy_id,latitude,longitude,is_on_duty,updated_at")
   ]);
   const boys=boysRes.data||[],customers=customersRes.data||[],assignments=assignRes.data||[],locations=locRes.data||[];deliveryCustomerCache=customers;
+  const boyRows=$("adminDeliveryBoys");if(boyRows)boyRows.innerHTML=boys.length?boys.map(b=>`<tr><td>${esc(b.full_name||"Delivery Boy")}</td><td>${esc(b.email||"—")}</td><td>${esc(b.phone||"—")}</td><td>${esc(b.area||"—")}</td></tr>`).join(""):'<tr><td colspan="4">No Delivery Boys added yet.</td></tr>';
   const boySelect=$("assignBoy");if(boySelect){const keep=boySelect.value;boySelect.innerHTML='<option value="">Choose delivery boy</option>'+boys.map(b=>`<option value="${esc(b.id)}">${esc(b.full_name||b.id)}${b.area?" · "+esc(b.area):""}</option>`).join("");if(keep)boySelect.value=keep;}
   const areaSelect=$("assignArea");if(areaSelect){const keep=areaSelect.value,areas=[...new Set(customers.map(c=>String(c.area||"").trim()).filter(Boolean))].sort();areaSelect.innerHTML='<option value="">All areas</option>'+areas.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join("");if(keep)areaSelect.value=keep;}
   renderBulkCustomerChoices();
@@ -687,6 +704,22 @@ async function loadDeliveryOps(){
   initDeliveryMap();
   if(deliveryMap){for(const marker of deliveryMarkers.values())deliveryMap.removeLayer(marker);deliveryMarkers.clear();const pts=[];for(const b of boys){const l=locationMap.get(b.id);if(!l||!Number.isFinite(Number(l.latitude))||!Number.isFinite(Number(l.longitude)))continue;const marker=L.marker([l.latitude,l.longitude]).addTo(deliveryMap).bindPopup(`<b>${esc(b.full_name||"Delivery Boy")}</b><br>${l.is_on_duty?"On duty":"Off duty"}<br>Updated: ${new Date(l.updated_at).toLocaleTimeString()}`);deliveryMarkers.set(b.id,marker);pts.push([l.latitude,l.longitude]);}if(pts.length===1)deliveryMap.setView(pts[0],15);else if(pts.length>1)deliveryMap.fitBounds(pts,{padding:[25,25]});}
 }
+async function adminCreateDeliveryBoy(){
+  if(currentProfile?.role!=="admin")return msg("createBoyMsg","Only Admin can create Delivery Boy accounts.",true);
+  const full_name=$("newBoyName").value.trim(),phone=$("newBoyPhone").value.trim(),email=$("newBoyEmail").value.trim().toLowerCase(),password=$("newBoyPassword").value,area=$("newBoyArea").value.trim();
+  if(!full_name||!phone||!email||password.length<8||!area)return msg("createBoyMsg","Name, mobile, email, password (minimum 8 characters) and area are required.",true);
+  const btn=document.querySelector('#adminDeliveryOpsCard button[onclick="adminCreateDeliveryBoy()"]');if(btn){btn.disabled=true;btn.textContent="Creating account…";}
+  try{
+    const {data,error}=await db.functions.invoke("admin-create-delivery-boy",{body:{full_name,phone,email,password,area}});
+    if(error)throw error;
+    if(!data?.success)throw new Error(data?.error||"Account creation failed.");
+    msg("createBoyMsg",`Delivery Boy account created for ${full_name}. Give them the email and password securely.`);
+    ["newBoyName","newBoyPhone","newBoyEmail","newBoyPassword","newBoyArea"].forEach(id=>$(id).value="");
+    await loadDeliveryOps();
+  }catch(e){msg("createBoyMsg","Could not create account: "+(e.message||String(e)),true);}
+  finally{if(btn){btn.disabled=false;btn.textContent="Create Delivery Boy Login";}}
+}
+
 async function adminBulkAssignDelivery(){
   const boyId=$("assignBoy").value,date=$("assignDate").value,quantity=Number($("assignQuantity").value),customerIds=[...document.querySelectorAll(".bulk-customer-check:checked")].map(x=>x.value);
   if(!boyId||!date||!Number.isInteger(quantity)||quantity<250||customerIds.length===0)return msg("assignDeliveryMsg","Delivery Boy, date, milk quantity ani kamit kami ek customer select kar.",true);
@@ -718,6 +751,8 @@ async function loadBoyDeliveries(){
   const list=$("boyDeliveryList");if(error){if(list)list.innerHTML=`<div class="message error">${esc(error.message)}</div>`;return;}
   const rows=Array.isArray(data)?data:(data?.deliveries||[]),done=rows.filter(x=>x.status==="delivered");
   $("boyAssignedCount").textContent=rows.length;$("boyCompletedCount").textContent=done.length;$("boyPendingCount").textContent=rows.length-done.length;
+  const milkTotal=rows.reduce((sum,x)=>sum+(Number(x.quantity_ml)||0),0);$("boyMilkTotal").textContent=(milkTotal/1000).toFixed(2).replace(/\.00$/,"")+" L";
+  const areaName=currentProfile?.area||[...new Set(rows.map(x=>x.customer_area).filter(Boolean))].join(", ")||"Area not set";$("boyAreaLabel").textContent=areaName;$("boyAreaSummary").textContent=`${rows.length} customers assigned today in your delivery list. Total milk: ${(milkTotal/1000).toFixed(2)} litres.`;
   if(!list)return;
   list.innerHTML=rows.length?rows.map((r,i)=>{const hasGps=r.customer_latitude!=null&&r.customer_longitude!=null;const maps=hasGps?`https://www.google.com/maps/dir/?api=1&destination=${r.customer_latitude},${r.customer_longitude}&travelmode=driving`: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.delivery_address||"")}`;return `<div class="boy-task"><h4>${i+1}. ${esc(r.customer_name||"Customer")}</h4><p>📍 ${esc(r.delivery_address||"Address not provided")}</p><p>☎ ${esc(r.customer_phone||"Not available")} · 🥛 ${esc(r.quantity_ml)} ml</p><p>${hasGps?"Customer GPS location available":"Customer GPS not shared; use the saved address"}</p><p>Status: <b>${esc(r.status)}</b></p><div class="boy-actions"><a class="primary" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="${maps}">Navigate in Google Maps ↗</a>${r.status==="delivered"?'<span class="status">Completed</span>':`<button class="primary" onclick="boyCompleteDelivery('${r.id}')">Mark Delivery Complete</button>`}</div></div>`}).join(""):'<p class="muted">No deliveries assigned for today.</p>';
 }
@@ -758,7 +793,7 @@ async function loadAdmin(){
     const map=r.latitude!=null&&r.longitude!=null?`<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${encodeURIComponent(r.latitude+","+r.longitude)}">View Map ↗</a>`:"Not shared";
     return `<tr><td>${esc(r.full_name)}</td><td>${esc(r.phone)}</td><td>${esc(r.area)}</td><td>${map}</td></tr>`;
   }).join("");
-  $("adminRequests").innerHTML=results[1].error?"<tr><td>"+esc(results[1].error.message)+"</td></tr>":requests.map(r=>`<tr><td>${esc(r.customer_id)}</td><td>${esc(r.milk_size)}</td><td>${esc(r.bottle_quantity)}</td><td>${esc(r.delivery_address)}</td><td>${esc(r.plan_days)} days</td><td>${esc(r.status)}</td><td>Approval only after verified payment</td></tr>`).join("");
+  $("adminRequests").innerHTML=results[1].error?"<tr><td>"+esc(results[1].error.message)+"</td></tr>":requests.map(r=>`<tr><td>${esc(r.customer_id)}</td><td>${esc(r.milk_size)}</td><td>${esc(r.delivery_address)}</td><td>${esc(r.plan_days)} days</td><td>${esc(r.status)}</td><td>Approval only after verified payment</td></tr>`).join("");
   $("adminPayments").innerHTML=results[2].error?"<tr><td>"+esc(results[2].error.message)+"</td></tr>":payments.map(r=>`<tr><td>${esc(r.customer_id)}</td><td>₹${esc(r.amount)} <small>(wallet ₹${esc(r.wallet_amount||0)})</small></td><td>${esc(r.status)}</td><td>${esc(r.payment_reference||"—")}</td><td>${["submitted"].includes(String(r.status||"").toLowerCase())?`<button class="soft" onclick="adminVerifyPayment('${r.id}')">Verify & Approve</button>`:"—"}</td></tr>`).join("");
   $("adminDeliveries").innerHTML=results[3].error?"<tr><td>"+esc(results[3].error.message)+"</td></tr>":deliveries.map(r=>`<tr><td>${esc(r.customer_id)}</td><td>${esc(r.delivery_date)}</td><td>${esc(r.quantity_ml)} ml</td><td>${esc(r.status)}</td></tr>`).join("");
   const rewardMap=new Map(rewardRows.map(r=>[r.referred_customer_id,r.status]));
