@@ -90,6 +90,8 @@ body{background:radial-gradient(ellipse at 90% 0%,#e5f4e9 0,transparent 34%),#f4
 
  .delivery-map{height:360px;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#e8f1e9;z-index:1}.delivery-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.delivery-stat{background:#f1f8f2;border:1px solid #deebdf;border-radius:12px;padding:13px}.delivery-stat b{display:block;font-size:23px;color:var(--g)}.delivery-stat small{font-size:10px;color:var(--muted)}.boy-task{border:1px solid var(--line);border-radius:13px;padding:13px;margin:9px 0;background:#fff}.boy-task h4{margin:0 0 7px}.boy-task p{font-size:12px;color:var(--muted);margin:5px 0}.boy-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.boy-actions input{width:90px;padding:9px;border:1px solid var(--line);border-radius:9px}.delivery-table td small{display:block;color:var(--muted)}
  @media(max-width:760px){.delivery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.delivery-map{height:300px}}
+
+.bulk-customer-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;max-height:300px;overflow:auto;padding:10px;border:1px solid #dce9df;border-radius:12px;margin:10px 0}.bulk-customer{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid #e4eee6;border-radius:10px;background:#fff}.bulk-customer input{width:18px;height:18px;flex:0 0 auto;margin-top:3px}.bulk-customer span{display:grid;gap:3px}.bulk-customer small{color:#66756b;font-size:12px}
 </style>
 </head>
 <body>
@@ -177,7 +179,6 @@ body{background:radial-gradient(ellipse at 90% 0%,#e5f4e9 0,transparent 34%),#f4
       <button onclick="showCustomerSection('subscription',this)">▣ &nbsp; My Subscriptions</button>
       <button onclick="showCustomerSection('payments',this)">▤ &nbsp; My Payments</button>
       <button onclick="showCustomerSection('deliveries',this)">🚚 &nbsp; My Deliveries</button>
-      <button onclick="showCustomerSection('bottles',this)">🍶 &nbsp; My Glass Bottles</button>
       <button onclick="showCustomerSection('referral',this)">🎁 &nbsp; My Referral</button>
       <button onclick="showCustomerSection('wallet',this)">▣ &nbsp; My Wallet</button>
       <button onclick="showCustomerSection('account',this)">♙ &nbsp; My Account</button>
@@ -266,20 +267,20 @@ body{background:radial-gradient(ellipse at 90% 0%,#e5f4e9 0,transparent 34%),#f4
       <p class="muted">Location updates only while the Delivery Boy dashboard is open, GPS permission is allowed, and the phone/browser is active. Last update time is shown for each boy.</p>
       <h4>Assign today's delivery</h4>
       <div class="panel-grid">
-        <div class="field"><label>Customer</label><select id="assignCustomer"><option value="">Choose customer</option></select></div>
         <div class="field"><label>Delivery Boy</label><select id="assignBoy"><option value="">Choose delivery boy</option></select></div>
+        <div class="field"><label>Area / Society</label><select id="assignArea" onchange="renderBulkCustomerChoices()"><option value="">All areas</option></select></div>
         <div class="field"><label>Delivery Date</label><input id="assignDate" type="date"></div>
-        <div class="field"><label>Milk Quantity (ml)</label><input id="assignQuantity" type="number" min="250" step="250" value="500"></div>
-        <div class="field"><label>Filled Bottles to Deliver</label><input id="assignBottles" type="number" min="1" step="1" value="1"></div>
-        <div class="field"><label>Delivery Address</label><input id="assignAddress" placeholder="Customer address"></div>
+        <div class="field"><label>Milk Quantity per customer (ml)</label><input id="assignQuantity" type="number" min="250" step="250" value="500"></div>
       </div>
-      <button class="primary" onclick="adminAssignDelivery()">Assign Delivery</button><div id="assignDeliveryMsg" class="message hidden"></div>
+      <div class="panel-head" style="margin-top:12px"><b>Select customers for this boy</b><button class="soft" onclick="toggleAllBulkCustomers(true)">Select All</button><button class="soft" onclick="toggleAllBulkCustomers(false)">Clear</button></div>
+      <div id="bulkCustomerChoices" class="bulk-customer-list">Choose an area or select customers below.</div>
+      <button class="primary" onclick="adminBulkAssignDelivery()">Assign All Selected Customers</button><div id="assignDeliveryMsg" class="message hidden"></div>
       <h4 style="margin-top:18px">Today's delivery assignments</h4>
-      <div class="table-wrap"><table class="delivery-table"><thead><tr><th>Customer</th><th>Boy</th><th>Area / Address</th><th>Milk</th><th>Bottles</th><th>Status</th></tr></thead><tbody id="adminDeliveryOpsRows"><tr><td colspan="6">Loading...</td></tr></tbody></table></div>
+      <div class="table-wrap"><table class="delivery-table"><thead><tr><th>Customer</th><th>Boy</th><th>Area / Address</th><th>Milk</th><th>Status</th></tr></thead><tbody id="adminDeliveryOpsRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
       <h4 style="margin-top:18px">Delivery Boy location status</h4>
       <div class="table-wrap"><table><thead><tr><th>Boy</th><th>Area</th><th>Duty</th><th>Last GPS Update</th><th>Map</th></tr></thead><tbody id="adminBoyLocationRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
     </div>
-    <div class="panel-card" id="adminBottleCard"><div class="panel-head"><h3>🍶 Glass Bottle Return Management</h3><span class="status">Free reusable bottles</span></div><p class="muted">Daily rule: deliver today's filled bottle(s), collect the previous day's empty bottle(s). No deposit or customer charge.</p><div class="panel-grid"><div class="field"><label>Customer</label><select id="bottleCustomer"><option value="">Choose customer</option></select></div><div class="field"><label>Delivery Date</label><input id="bottleDate" type="date"></div><div class="field"><label>Filled Bottles Delivered</label><input id="bottlesDelivered" type="number" min="0" step="1" value="1"></div><div class="field"><label>Empty Bottles Collected</label><input id="emptyBottlesCollected" type="number" min="0" step="1" value="1"></div><div class="field" style="grid-column:1/-1"><label>Note (optional)</label><input id="bottleNote" placeholder="e.g. one empty bottle not available; collect tomorrow"></div></div><button class="primary" onclick="saveBottleMovement()">Save Bottle Delivery & Return</button><div id="bottleAdminMsg" class="message hidden"></div><div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Date</th><th>Customer</th><th>Delivered</th><th>Empty Collected</th><th>Outstanding Bottles</th><th>Note</th></tr></thead><tbody id="adminBottleRows"><tr><td colspan="6">Loading...</td></tr></tbody></table></div></div>
+
     <div class="panel-card"><div class="panel-head"><h3>Customer Requests</h3></div><div class="table-wrap"><table><thead><tr><th>Customer ID</th><th>Type</th><th>Reason</th><th>Status</th></tr></thead><tbody id="adminCustomerRequests"></tbody></table></div></div>
   </div>
 </div>
@@ -292,7 +293,6 @@ body{background:radial-gradient(ellipse at 90% 0%,#e5f4e9 0,transparent 34%),#f4
       <div class="delivery-stat"><b id="boyAssignedCount">0</b><small>Assigned today</small></div>
       <div class="delivery-stat"><b id="boyCompletedCount">0</b><small>Completed</small></div>
       <div class="delivery-stat"><b id="boyPendingCount">0</b><small>Pending</small></div>
-      <div class="delivery-stat"><b id="boyEmptyCount">0</b><small>Empty bottles collected</small></div>
     </div>
     <div class="panel-card"><div class="panel-head"><h3>Today's assigned deliveries</h3><button class="soft" onclick="loadBoyDeliveries()">↻ Refresh</button></div><div id="boyDeliveryList">Loading...</div></div>
   </div>
@@ -432,7 +432,6 @@ async function loadCustomer(){
     customerTable("mm_subscription_requests","myRequests","customer_id"),
     customerTable("payments","myPayments","customer_id"),
     customerTable("delivery_records","myDeliveries","customer_id"),
-    loadCustomerBottleHistory(),
     customerWallet(),
     loadCustomerReferrals()
   ]);
@@ -632,7 +631,6 @@ async function showAdminOrderAlert(row){
 function startAdminLiveAlerts(){
   stopAdminLiveAlerts();
   adminRealtimeChannel=db.channel("milk-mood-admin-live-orders")
-    .on("postgres_changes",{event:"*",schema:"public",table:"mm_bottle_ledger"},async payload=>{await loadBottleAdmin();if(payload.eventType==="INSERT"){const c=payload.new||{};const box=$("adminOrderAlert");if(box){show("adminOrderAlert");$("adminOrderAlertText").textContent=`Bottle record updated for customer ${c.customer_id||""}: ${c.bottles_delivered||0} delivered, ${c.empty_bottles_collected||0} empty returned.`;}playAdminAlertSound();}})
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"mm_subscription_requests"},async payload=>{
       showAdminOrderAlert(payload.new||{});await loadAdmin();
     })
@@ -652,83 +650,57 @@ async function enableAdminNotifications(){
   try{const permission=await Notification.requestPermission();alert(permission==="granted"?"Notifications enabled. Keep this browser open and logged in to receive alerts.":"Notifications were not enabled. You can still see live alerts while the Admin Dashboard is open.");}catch(e){alert("Could not enable notifications: "+e.message)}
 }
 
-async function loadCustomerBottleHistory(renderDetail=false){
-  if(!currentUser)return;
-  const {data,error}=await db.from("mm_bottle_ledger").select("id,delivery_date,bottles_delivered,empty_bottles_collected,note,created_at").eq("customer_id",currentUser.id).order("delivery_date",{ascending:true}).order("created_at",{ascending:true});
-  const target=$("customerBottleHistory");
-  if(error){if(target)target.innerHTML=`<div class="fetch-note">Bottle history unavailable: ${esc(error.message)}. Please contact MILK MOOD.</div>`;return}
-  const rows=data||[];let balance=0;const calculated=rows.map(r=>{balance+=Number(r.bottles_delivered||0)-Number(r.empty_bottles_collected||0);return {...r,balance}});
-  if(target){target.innerHTML=calculated.length?`<div class="wallet-balance-panel"><small>GLASS BOTTLES CURRENTLY WITH YOU</small><h2>${balance}</h2><p class="muted">Please return these empty bottles on your next delivery.</p></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Filled Given</th><th>Empty Returned</th><th>With You</th><th>Note</th></tr></thead><tbody>${calculated.slice().reverse().map(r=>`<tr><td>${esc(r.delivery_date)}</td><td>${esc(r.bottles_delivered)}</td><td>${esc(r.empty_bottles_collected)}</td><td>${esc(r.balance)}</td><td>${esc(r.note||"—")}</td></tr>`).join("")}</tbody></table></div>`:"No bottle records yet. Your bottle balance will appear after your first delivery.";}
-}
-async function saveBottleMovement(){
-  const customerId=$("bottleCustomer").value,date=$("bottleDate").value;
-  const delivered=Number($("bottlesDelivered").value),collected=Number($("emptyBottlesCollected").value),note=$("bottleNote").value.trim();
-  if(!customerId||!date)return msg("bottleAdminMsg","Choose a customer and delivery date.",true);
-  if(!Number.isInteger(delivered)||delivered<0||!Number.isInteger(collected)||collected<0)return msg("bottleAdminMsg","Bottle counts must be whole numbers and cannot be negative.",true);
-  if(delivered===0&&collected===0)return msg("bottleAdminMsg","Enter at least one bottle delivered or collected.",true);
-  const {error}=await db.from("mm_bottle_ledger").insert({customer_id:customerId,delivery_date:date,bottles_delivered:delivered,empty_bottles_collected:collected,note,created_by:currentUser.id});
-  if(error)return msg("bottleAdminMsg","Could not save bottle record: "+error.message,true);
-  msg("bottleAdminMsg","Bottle delivery and return record saved.");$("bottlesDelivered").value="1";$("emptyBottlesCollected").value="1";$("bottleNote").value="";
-  await loadBottleAdmin();
-}
-async function loadBottleAdmin(){
-  if($("bottleDate")&&!$("bottleDate").value)$("bottleDate").value=new Date().toISOString().slice(0,10);
-  const [customersResult,ledgerResult]=await Promise.all([
-    db.from("profiles").select("id,full_name,phone").eq("role","customer").order("full_name"),
-    db.from("mm_bottle_ledger").select("id,customer_id,delivery_date,bottles_delivered,empty_bottles_collected,note,created_at").order("delivery_date",{ascending:true}).order("created_at",{ascending:true})
-  ]);
-  const select=$("bottleCustomer");
-  if(select&&customersResult.data){const keep=select.value;select.innerHTML='<option value="">Choose customer</option>'+customersResult.data.map(c=>`<option value="${esc(c.id)}">${esc(c.full_name||"Customer")} · ${esc(c.phone||"")}</option>`).join("");if(keep)select.value=keep;}
-  const body=$("adminBottleRows");if(!body)return;
-  if(ledgerResult.error){body.innerHTML=`<tr><td colspan="6">${esc(ledgerResult.error.message)}</td></tr>`;return;}
-  const customerMap=new Map((customersResult.data||[]).map(c=>[c.id,c]));const balances=new Map();
-  const rows=(ledgerResult.data||[]).map(r=>{const b=(balances.get(r.customer_id)||0)+Number(r.bottles_delivered||0)-Number(r.empty_bottles_collected||0);balances.set(r.customer_id,b);return {...r,balance:b};}).reverse();
-  body.innerHTML=rows.length?rows.map(r=>{const c=customerMap.get(r.customer_id)||{};return `<tr><td>${esc(r.delivery_date)}</td><td>${esc(c.full_name||r.customer_id)}<small>${esc(c.phone||"")}</small></td><td>${esc(r.bottles_delivered)}</td><td>${esc(r.empty_bottles_collected)}</td><td><b>${esc(r.balance)}</b></td><td>${esc(r.note||"—")}</td></tr>`}).join(""):'<tr><td colspan="6">No bottle movements recorded yet.</td></tr>';
-}
-
-
 function todayISO(){return new Date().toLocaleDateString("en-CA");}
 function initDeliveryMap(){
   const el=$("deliveryLiveMap");if(!el||!window.L)return;
   if(!deliveryMap){deliveryMap=L.map(el).setView([18.5204,73.8567],12);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(deliveryMap);}
   setTimeout(()=>deliveryMap.invalidateSize(),150);
 }
+let deliveryCustomerCache=[];
+function renderBulkCustomerChoices(){
+  const area=$("assignArea")?.value||"";const box=$("bulkCustomerChoices");if(!box)return;
+  const list=deliveryCustomerCache.filter(c=>!area||String(c.area||"")===area);
+  box.innerHTML=list.length?list.map(c=>`<label class="bulk-customer"><input type="checkbox" class="bulk-customer-check" value="${esc(c.id)}"><span><b>${esc(c.full_name||"Customer")}</b><small>${esc(c.area||"Area not set")} · ${esc(c.phone||"")}</small><small>${esc(c.address||"Address not provided")}</small></span></label>`).join(""):'<p class="muted">No customers in this area.</p>';
+}
+function toggleAllBulkCustomers(checked){document.querySelectorAll(".bulk-customer-check").forEach(x=>x.checked=checked);}
 async function loadDeliveryOps(){
   if(!currentUser||currentProfile?.role!=="admin")return;
   const date=$("assignDate");if(date&&!date.value)date.value=todayISO();
   const [boysRes,customersRes,assignRes,locRes]=await Promise.all([
     db.from("profiles").select("id,full_name,phone,area").eq("role","delivery_boy").order("full_name"),
-    db.from("profiles").select("id,full_name,phone,area,address").eq("role","customer").order("full_name"),
-    db.from("mm_delivery_assignments").select("id,customer_id,assigned_to,delivery_date,quantity_ml,bottles_expected,empty_bottles_collected,status,delivery_address").eq("delivery_date",date?.value||todayISO()).order("created_at"),
+    db.from("profiles").select("id,full_name,phone,area,address,latitude,longitude").eq("role","customer").order("full_name"),
+    db.from("mm_delivery_assignments").select("id,customer_id,assigned_to,delivery_date,quantity_ml,status,delivery_address").eq("delivery_date",date?.value||todayISO()).order("created_at"),
     db.from("mm_delivery_locations").select("delivery_boy_id,latitude,longitude,is_on_duty,updated_at")
   ]);
-  const boys=boysRes.data||[],customers=customersRes.data||[],assignments=assignRes.data||[],locations=locRes.data||[];
-  const fill=(id,rows,label)=>{const el=$(id);if(!el)return;const keep=el.value;el.innerHTML=`<option value="">Choose ${label}</option>`+rows.map(r=>`<option value="${esc(r.id)}">${esc(r.full_name||r.id)}${r.area?" · "+esc(r.area):""}</option>`).join("");if(keep)el.value=keep;};
-  fill("assignCustomer",customers,"customer");fill("assignBoy",boys,"delivery boy");
+  const boys=boysRes.data||[],customers=customersRes.data||[],assignments=assignRes.data||[],locations=locRes.data||[];deliveryCustomerCache=customers;
+  const boySelect=$("assignBoy");if(boySelect){const keep=boySelect.value;boySelect.innerHTML='<option value="">Choose delivery boy</option>'+boys.map(b=>`<option value="${esc(b.id)}">${esc(b.full_name||b.id)}${b.area?" · "+esc(b.area):""}</option>`).join("");if(keep)boySelect.value=keep;}
+  const areaSelect=$("assignArea");if(areaSelect){const keep=areaSelect.value,areas=[...new Set(customers.map(c=>String(c.area||"").trim()).filter(Boolean))].sort();areaSelect.innerHTML='<option value="">All areas</option>'+areas.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join("");if(keep)areaSelect.value=keep;}
+  renderBulkCustomerChoices();
   const locationMap=new Map(locations.map(x=>[x.delivery_boy_id,x]));
   const online=locations.filter(x=>x.is_on_duty&&Date.now()-new Date(x.updated_at).getTime()<120000).length;
   $("deliveryBoyTotal").textContent=boys.length;$("deliveryBoyOnline").textContent=online;
   $("deliveryDoneToday").textContent=assignments.filter(x=>x.status==="delivered").length;
   $("deliveryPendingToday").textContent=assignments.filter(x=>x.status!=="delivered").length;
-  const customerMap=new Map(customers.map(x=>[x.id,x]));const boyMap=new Map(boys.map(x=>[x.id,x]));
-  const rows=$("adminDeliveryOpsRows");if(rows)rows.innerHTML=assignRes.error?`<tr><td colspan="6">${esc(assignRes.error.message)}</td></tr>`:assignments.length?assignments.map(a=>{const c=customerMap.get(a.customer_id)||{},b=boyMap.get(a.assigned_to)||{};return `<tr><td>${esc(c.full_name||a.customer_id)}<small>${esc(c.phone||"")}</small></td><td>${esc(b.full_name||"Unassigned")}</td><td>${esc(c.area||"")}<small>${esc(a.delivery_address||c.address||"")}</small></td><td>${esc(a.quantity_ml)} ml</td><td>${esc(a.bottles_expected)} given / ${esc(a.empty_bottles_collected||0)} returned</td><td>${a.status==="delivered"?'<span class="status">Delivered</span>':'<span class="status">Pending</span>'}</td></tr>`}).join(""):'<tr><td colspan="6">No assignments for this date.</td></tr>';
-  const locRows=$("adminBoyLocationRows");if(locRows)locRows.innerHTML=boys.length?boys.map(b=>{const l=locationMap.get(b.id),fresh=l&&Date.now()-new Date(l.updated_at).getTime()<120000,link=l?`<a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${l.latitude}&mlon=${l.longitude}#map=17/${l.latitude}/${l.longitude}">Open Map ↗</a>`:"No GPS yet";return `<tr><td>${esc(b.full_name||b.id)}<small>${esc(b.phone||"")}</small></td><td>${esc(b.area||"—")}</td><td>${l?.is_on_duty&&fresh?'<span class="status">On duty</span>':'<span class="status">Offline / stale</span>'}</td><td>${l?new Date(l.updated_at).toLocaleString():"Never"}</td><td>${link}</td></tr>`}).join(""):'<tr><td colspan="5">No delivery boy profiles. Create their accounts and set profiles.role = delivery_boy first.</td></tr>';
+  const customerMap=new Map(customers.map(x=>[x.id,x])),boyMap=new Map(boys.map(x=>[x.id,x]));
+  const rows=$("adminDeliveryOpsRows");if(rows)rows.innerHTML=assignRes.error?`<tr><td colspan="5">${esc(assignRes.error.message)}</td></tr>`:assignments.length?assignments.map(a=>{const c=customerMap.get(a.customer_id)||{},b=boyMap.get(a.assigned_to)||{};return `<tr><td>${esc(c.full_name||a.customer_id)}<small>${esc(c.phone||"")}</small></td><td>${esc(b.full_name||"Unassigned")}</td><td>${esc(c.area||"")}<small>${esc(a.delivery_address||c.address||"")}</small></td><td>${esc(a.quantity_ml)} ml</td><td>${a.status==="delivered"?'<span class="status">Delivered</span>':'<span class="status">Pending</span>'}</td></tr>`}).join(""):'<tr><td colspan="5">No assignments for this date.</td></tr>';
+  const locRows=$("adminBoyLocationRows");if(locRows)locRows.innerHTML=boys.length?boys.map(b=>{const l=locationMap.get(b.id),fresh=l&&Date.now()-new Date(l.updated_at).getTime()<120000,link=l&&l.latitude!=null?`<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${l.latitude},${l.longitude}">Open Google Maps ↗</a>`:"No GPS yet";return `<tr><td>${esc(b.full_name||b.id)}<small>${esc(b.phone||"")}</small></td><td>${esc(b.area||"—")}</td><td>${l?.is_on_duty&&fresh?'<span class="status">On duty</span>':'<span class="status">Offline / stale</span>'}</td><td>${l?new Date(l.updated_at).toLocaleString():"Never"}</td><td>${link}</td></tr>`}).join(""):'<tr><td colspan="5">No delivery boy profiles yet.</td></tr>';
   initDeliveryMap();
   if(deliveryMap){for(const marker of deliveryMarkers.values())deliveryMap.removeLayer(marker);deliveryMarkers.clear();const pts=[];for(const b of boys){const l=locationMap.get(b.id);if(!l||!Number.isFinite(Number(l.latitude))||!Number.isFinite(Number(l.longitude)))continue;const marker=L.marker([l.latitude,l.longitude]).addTo(deliveryMap).bindPopup(`<b>${esc(b.full_name||"Delivery Boy")}</b><br>${l.is_on_duty?"On duty":"Off duty"}<br>Updated: ${new Date(l.updated_at).toLocaleTimeString()}`);deliveryMarkers.set(b.id,marker);pts.push([l.latitude,l.longitude]);}if(pts.length===1)deliveryMap.setView(pts[0],15);else if(pts.length>1)deliveryMap.fitBounds(pts,{padding:[25,25]});}
 }
-async function adminAssignDelivery(){
-  const customerId=$("assignCustomer").value,boyId=$("assignBoy").value,date=$("assignDate").value,quantity=Number($("assignQuantity").value),bottles=Number($("assignBottles").value),address=$("assignAddress").value.trim();
-  if(!customerId||!boyId||!date||!Number.isInteger(quantity)||quantity<250||!Number.isInteger(bottles)||bottles<1)return msg("assignDeliveryMsg","Choose customer, delivery boy, date, valid milk quantity and bottle count.",true);
-  const {data,error}=await db.rpc("mm_admin_assign_delivery",{p_customer_id:customerId,p_delivery_boy_id:boyId,p_delivery_date:date,p_quantity_ml:quantity,p_bottles_expected:bottles,p_delivery_address:address||null});
+async function adminBulkAssignDelivery(){
+  const boyId=$("assignBoy").value,date=$("assignDate").value,quantity=Number($("assignQuantity").value),customerIds=[...document.querySelectorAll(".bulk-customer-check:checked")].map(x=>x.value);
+  if(!boyId||!date||!Number.isInteger(quantity)||quantity<250||customerIds.length===0)return msg("assignDeliveryMsg","Delivery Boy, date, milk quantity ani kamit kami ek customer select kar.",true);
+  const {data,error}=await db.rpc("mm_admin_bulk_assign_deliveries",{p_customer_ids:customerIds,p_delivery_boy_id:boyId,p_delivery_date:date,p_quantity_ml:quantity});
   if(error)return msg("assignDeliveryMsg","Assignment failed: "+error.message,true);
-  msg("assignDeliveryMsg","Delivery assigned successfully. Duplicate customer/date assignments are blocked.");await loadDeliveryOps();
+  msg("assignDeliveryMsg",`${data?.assigned_count??customerIds.length} customers assigned. Already assigned customers: ${data?.skipped_count??0}.`);await loadDeliveryOps();
 }
+
 function startDeliveryRealtime(){
   stopDeliveryRealtime();
   deliveryRealtimeChannel=db.channel("milk-mood-delivery-live")
    .on("postgres_changes",{event:"*",schema:"public",table:"mm_delivery_locations"},()=>loadDeliveryOps())
    .on("postgres_changes",{event:"*",schema:"public",table:"mm_delivery_assignments"},()=>loadDeliveryOps())
-   .on("postgres_changes",{event:"INSERT",schema:"public",table:"mm_delivery_activity"},payload=>{loadDeliveryOps();const ev=payload.new||{};if(ev.event_type==="delivered"){const box=$("adminOrderAlert");if(box){show("adminOrderAlert");$("adminOrderAlertText").textContent="A Delivery Boy completed a delivery. Bottle return and delivery report updated.";}playAdminAlertSound();if("Notification" in window&&Notification.permission==="granted")new Notification("MILK MOOD – Delivery Completed",{body:"A delivery was completed and bottle return was recorded."});}})
+   .on("postgres_changes",{event:"INSERT",schema:"public",table:"mm_delivery_activity"},payload=>{loadDeliveryOps();const ev=payload.new||{};if(ev.event_type==="delivered"){const box=$("adminOrderAlert");if(box){show("adminOrderAlert");$("adminOrderAlertText").textContent="A Delivery Boy completed a delivery. Delivery report updated.";}playAdminAlertSound();if("Notification" in window&&Notification.permission==="granted")new Notification("MILK MOOD – Delivery Completed",{body:"A customer delivery was completed."});}})
    .subscribe();
 }
 function stopDeliveryRealtime(){if(deliveryRealtimeChannel){db.removeChannel(deliveryRealtimeChannel);deliveryRealtimeChannel=null;}if(boyRealtimeChannel){db.removeChannel(boyRealtimeChannel);boyRealtimeChannel=null;}}
@@ -744,17 +716,18 @@ async function loadBoyDeliveries(){
   if(!currentUser)return;
   const {data,error}=await db.rpc("mm_boy_my_deliveries",{p_delivery_date:todayISO()});
   const list=$("boyDeliveryList");if(error){if(list)list.innerHTML=`<div class="message error">${esc(error.message)}</div>`;return;}
-  const rows=Array.isArray(data)?data:(data?.deliveries||[]);const done=rows.filter(x=>x.status==="delivered");
-  $("boyAssignedCount").textContent=rows.length;$("boyCompletedCount").textContent=done.length;$("boyPendingCount").textContent=rows.length-done.length;$("boyEmptyCount").textContent=rows.reduce((n,x)=>n+Number(x.empty_bottles_collected||0),0);
+  const rows=Array.isArray(data)?data:(data?.deliveries||[]),done=rows.filter(x=>x.status==="delivered");
+  $("boyAssignedCount").textContent=rows.length;$("boyCompletedCount").textContent=done.length;$("boyPendingCount").textContent=rows.length-done.length;
   if(!list)return;
-  list.innerHTML=rows.length?rows.map(r=>`<div class="boy-task"><h4>${esc(r.customer_name||"Customer")}</h4><p>📍 ${esc(r.delivery_address||"Address not provided")} · ${esc(r.customer_phone||"")}</p><p>🥛 ${esc(r.quantity_ml)} ml · Filled bottles: ${esc(r.bottles_expected)}</p><p>🍶 Empty bottles to collect: ${Math.max(0,Number(r.bottles_expected)-Number(r.empty_bottles_collected||0))} · Already collected: ${esc(r.empty_bottles_collected||0)}</p><p>Status: <b>${esc(r.status)}</b></p>${r.status==="delivered"?'<span class="status">Completed</span>':`<div class="boy-actions"><label>Empty bottles collected</label><input id="empty-${r.id}" type="number" min="0" max="${r.bottles_expected}" step="1" value="${r.bottles_expected}"><button class="primary" onclick="boyCompleteDelivery('${r.id}')">Complete Delivery</button></div>`}</div>`).join(""):'<p class="muted">No deliveries assigned for today.</p>';
+  list.innerHTML=rows.length?rows.map((r,i)=>{const hasGps=r.customer_latitude!=null&&r.customer_longitude!=null;const maps=hasGps?`https://www.google.com/maps/dir/?api=1&destination=${r.customer_latitude},${r.customer_longitude}&travelmode=driving`: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.delivery_address||"")}`;return `<div class="boy-task"><h4>${i+1}. ${esc(r.customer_name||"Customer")}</h4><p>📍 ${esc(r.delivery_address||"Address not provided")}</p><p>☎ ${esc(r.customer_phone||"Not available")} · 🥛 ${esc(r.quantity_ml)} ml</p><p>${hasGps?"Customer GPS location available":"Customer GPS not shared; use the saved address"}</p><p>Status: <b>${esc(r.status)}</b></p><div class="boy-actions"><a class="primary" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="${maps}">Navigate in Google Maps ↗</a>${r.status==="delivered"?'<span class="status">Completed</span>':`<button class="primary" onclick="boyCompleteDelivery('${r.id}')">Mark Delivery Complete</button>`}</div></div>`}).join(""):'<p class="muted">No deliveries assigned for today.</p>';
 }
 async function boyCompleteDelivery(id){
-  const input=$("empty-"+id),empty=Number(input?.value||0);if(!Number.isInteger(empty)||empty<0)return alert("Enter a valid empty bottle count.");
-  const {data,error}=await db.rpc("mm_complete_delivery",{p_assignment_id:id,p_empty_bottles:empty});
+  if(!confirm("Mark this customer's milk delivery as completed?"))return;
+  const {error}=await db.rpc("mm_complete_delivery",{p_assignment_id:id});
   if(error)return alert("Could not complete delivery: "+error.message);
-  alert("Delivery completed and bottle return recorded.");await loadBoyDeliveries();
+  alert("Delivery marked completed.");await loadBoyDeliveries();
 }
+
 async function toggleBoyDuty(){
   if(!boyDuty){if(!navigator.geolocation)return alert("GPS is not supported by this browser.");if(!window.isSecureContext)return alert("GPS needs HTTPS. Open the website using its secure HTTPS address.");
     navigator.geolocation.getCurrentPosition(async pos=>{await writeBoyLocation(pos,true);boyDuty=true;$("boyDutyBtn").textContent="■ End Duty";$("boyGpsStatus").textContent="GPS active. Keep this page open and allow location access.";boyGpsWatchId=navigator.geolocation.watchPosition(p=>writeBoyLocation(p,true),e=>$("boyGpsStatus").textContent="GPS update issue: "+e.message,{enableHighAccuracy:true,maximumAge:10000,timeout:20000});},e=>alert("GPS permission/location error: "+e.message),{enableHighAccuracy:true,maximumAge:0,timeout:20000});
@@ -769,7 +742,6 @@ function stopBoyGps(){if(boyGpsWatchId!==null&&navigator.geolocation){navigator.
 
 async function loadAdmin(){
   await loadPrices();
-  await loadBottleAdmin();
   await loadDeliveryOps();
   const results=await Promise.all([
     db.from("profiles").select("*").order("created_at",{ascending:false}),
@@ -805,20 +777,18 @@ function showCustomerSection(section,button){
   const overview=section==="overview";
   $("customerOverview").classList.toggle("hidden",!overview);
   $("customerDetail").classList.toggle("hidden",overview);
-  const titles={subscription:"My Subscription Requests",payments:"My Payments",deliveries:"My Deliveries",bottles:"My Glass Bottles",referral:"My Referral Code",wallet:"My Wallet",account:"My Account"};
+  const titles={subscription:"My Subscription Requests",payments:"My Payments",deliveries:"My Deliveries",referral:"My Referral Code",wallet:"My Wallet",account:"My Account"};
   $("customerDetailTitle").textContent=titles[section]||"My Details";
   const content={
     subscription:$("myRequests").innerHTML,
     payments:$("myPayments").innerHTML,
     deliveries:$("myDeliveries").innerHTML,
-    bottles:`<p class="muted">Your glass milk bottles are free to use. Please return yesterday’s empty bottle when today’s filled bottle is delivered. No deposit is charged.</p><div id="customerBottleHistory">Loading bottle history...</div>`,
     referral:`<h3>🎁 Invite Friends. Both Earn ₹50</h3><p>Your unique referral code (share with a new customer):</p><div class="referral-code">${esc(currentProfile?.referral_code||"Not generated")}</div><button class="primary" style="margin-top:12px" onclick="shareReferralWhatsApp()">Share on WhatsApp ↗</button><div class="field" style="margin-top:16px"><label>NEW CUSTOMER MOBILE NUMBER</label><input id="referralPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit mobile number"><button class="outline" style="margin-top:8px;width:100%" onclick="sendReferralToPhone()">Send Referral on WhatsApp</button><small class="muted">WhatsApp will open with a ready message. You can review and send it.</small></div><p class="muted">After your friend completes their first paid subscription and admin verifies payment, ₹50 bill credit is automatically added to your wallet and ₹50 to your friend’s wallet. Each new customer can receive this welcome reward only once.</p><p class="muted">Every new customer can also share their own referral link. There is no referral-chain limit. Rewards are one-time per new customer and are usable only on milk bills, not cash withdrawals.</p><div id="referralStats"></div><div class="panel-card"><h3>Referral History</h3><div id="referralHistory">Loading...</div></div>`, 
     wallet:`<div class="wallet-balance-panel"><small>AVAILABLE WALLET BALANCE</small><h2 id="walletBalanceDisplay">₹${walletBalance.toFixed(2)}</h2><p class="muted">Bill credit balance. Use it on your next milk subscription. Not available for cash withdrawal.</p></div><h3>Wallet Transaction History</h3><div id="walletHistory">Loading...</div>`,
     account:`<p><b>Name:</b> ${esc(currentProfile?.full_name)}</p><p><b>Email:</b> ${esc(currentProfile?.email)}</p><p><b>Phone:</b> ${esc(currentProfile?.phone)}</p><p><b>Address:</b> ${esc(currentProfile?.address)}</p><p><b>Area:</b> ${esc(currentProfile?.area)}</p>`
   };
   $("customerDetailContent").innerHTML=content[section]||"";
   if(section==="wallet"){renderWalletHistory();customerWallet();}
-  if(section==="bottles")loadCustomerBottleHistory(true);
   if(section==="referral")loadCustomerReferrals();
 }
 async function logout(){
